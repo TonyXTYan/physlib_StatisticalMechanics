@@ -206,30 +206,24 @@ Hypotheses:
 
 ```lean
 theorem PhyslibStatisticalMechanics.IsDiscrete.tsum_mul_boltzmannExponent {ι : Type} [MeasurableSpace ι]
-  [Countable ι] [MeasurableSingletonClass ι] {kB : BoltzmannConstant} {𝓒 : CanonicalEnsemble ι}
-  {T : Temperature} (q : ι → ℝ) :
+  {kB : BoltzmannConstant} {𝓒 : CanonicalEnsemble ι} {T : Temperature} (q : ι → ℝ) :
   ∑' (i : ι), q i * PhyslibStatisticalMechanics.boltzmannExponent kB 𝓒 T i =
     ↑(Temperature.β kB T) * ∑' (i : ι), q i * 𝓒.energy i
 ```
 
-Hypotheses:
-
-- `[Countable ι]`
-- `[MeasurableSingletonClass ι]`
-
 ### `PhyslibStatisticalMechanics.IsDiscrete.summable_mul_boltzmannExponent`
+
+`βE` has a finite mean if `E` has one.
 
 ```lean
 theorem PhyslibStatisticalMechanics.IsDiscrete.summable_mul_boltzmannExponent {ι : Type} [MeasurableSpace ι]
-  [Countable ι] [MeasurableSingletonClass ι] {kB : BoltzmannConstant} {𝓒 : CanonicalEnsemble ι}
-  {T : Temperature} {q : ι → ℝ} (hq : Summable fun i => q i * 𝓒.energy i) :
+  {kB : BoltzmannConstant} {𝓒 : CanonicalEnsemble ι} {T : Temperature} {q : ι → ℝ}
+  (hq : Summable fun i => q i * 𝓒.energy i) :
   Summable fun i => q i * PhyslibStatisticalMechanics.boltzmannExponent kB 𝓒 T i
 ```
 
 Hypotheses:
 
-- `[Countable ι]`
-- `[MeasurableSingletonClass ι]`
 - `hq : Summable fun i => q i * 𝓒.energy i`
 
 ### `PhyslibStatisticalMechanics.IsDiscrete.entropy_le`
