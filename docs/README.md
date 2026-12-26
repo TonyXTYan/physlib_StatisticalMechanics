@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-29 theorems and 7 definitions (with structures and instances) in
-3 files.
+36 theorems and 8 definitions (with structures and instances) in
+4 files.
 
 **How to find something**
 
@@ -37,6 +37,7 @@ they are out of date.
 
 - [Physlib's canonical ensemble has the largest entropy at its mean energy](PhyslibStatisticalMechanics/Ensembles/Canonical.md): `PhyslibStatisticalMechanics.Ensembles.Canonical`, 12 theorems, 2 definitions
 - [Gibbs weights have the largest entropy](PhyslibStatisticalMechanics/Ensembles/MaximumEntropy.md): `PhyslibStatisticalMechanics.Ensembles.MaximumEntropy`, 14 theorems, 4 definitions
+- [A single radiation mode in the discrete Gibbs ensemble](PhyslibStatisticalMechanics/Ensembles/PhotonMode.md): `PhyslibStatisticalMechanics.Ensembles.PhotonMode`, 7 theorems, 1 definition
 
 `Thermodynamics/`
 

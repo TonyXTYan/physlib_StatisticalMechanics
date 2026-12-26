@@ -1,3 +1,4 @@
 import PhyslibStatisticalMechanics.Ensembles.MaximumEntropy
 import PhyslibStatisticalMechanics.Ensembles.Canonical
+import PhyslibStatisticalMechanics.Ensembles.PhotonMode
 import PhyslibStatisticalMechanics.Thermodynamics.FreeEnergy

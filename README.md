@@ -29,6 +29,12 @@ names.
 | **Physlib's canonical ensemble with countably many states**, each counted once: its partition function, probabilities and mean energy are the sums over states, and its thermodynamic entropy is `-k_B ∑ p log p` | `IsDiscrete.partitionFunction_eq`, `IsDiscrete.probability_eq_gibbs`, `IsDiscrete.meanEnergy_eq`, `IsDiscrete.thermodynamicEntropy_eq` (`Ensembles/Canonical`) | proved; Physlib has this for finitely many states |
 | **The canonical ensemble has the largest entropy** of all distributions with at most its mean energy, and no other distribution reaches it | `IsDiscrete.entropy_le`, `IsDiscrete.eq_probability_of_entropy_ge` (`Ensembles/Canonical`) | proved for finite `Z` and mean energies |
 | **Lowest free energy at a given temperature**: `-k_BT log Z ≤ ⟨E⟩_q - T S(q)` for every distribution `q` with a finite mean energy, whatever its mean energy is, with equality only for the canonical ensemble | `IsDiscrete.freeEnergy_probability`, `IsDiscrete.helmholtzFreeEnergy_le`, `IsDiscrete.eq_probability_of_freeEnergy_le` (`Thermodynamics/FreeEnergy`) | proved for `T > 0` and finite `Z` |
+| **A single photon mode** has partition function (1 − exp(−βhν))⁻¹ and a unique free energy minimiser. Its mean energy gives Planck radiance after multiplication by 2ν²/c². | [`PhotonMode.partitionFunction_eq`, `admissible`, `minimum`, `spectralRadiance_eq_sum`](docs/PhyslibStatisticalMechanics/Ensembles/PhotonMode.md) | ν > 0, T > 0. Each occupation number counts once, with vacuum energy zero and spacing hν = ℏω. Competing probabilities must have finite mean energy. |
+
+The [interoperability programme](https://github.com/TonyXTYan/physlib_Electromagnetism/issues/2)
+connects these results to PhyslibAlpha's [quantised oscillator and Planck law](https://github.com/TonyXTYan/physlib/blob/9e41c325e7102c87ca15c8f293f622672c34a3e3/PhyslibAlpha/QuantumMechanics/Blackbody/RayleighJeans.lean).
+The mode relation uses the radiance factor supplied by Physlib. The density of modes and
+the passage to a continuum are separate questions.
 
 ## What is assumed
 
