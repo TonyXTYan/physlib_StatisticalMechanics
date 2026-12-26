@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-29 theorems and 7 definitions (with structures and instances) in
-3 files.
+135 theorems and 46 definitions (with structures and instances) in
+13 files.
 
 **How to find something**
 
@@ -33,11 +33,24 @@ they are out of date.
 
 **Files**
 
+`Dynamics/`
+
+- [Entropy production and fluctuation relations on finite spaces](PhyslibStatisticalMechanics/Dynamics/Fluctuation.md): `PhyslibStatisticalMechanics.Dynamics.Fluctuation`, 15 theorems, 4 definitions
+- [Finite Markov chains and relaxation to Gibbs equilibrium](PhyslibStatisticalMechanics/Dynamics/Markov.md): `PhyslibStatisticalMechanics.Dynamics.Markov`, 11 theorems, 7 definitions
+
 `Ensembles/`
 
 - [Physlib's canonical ensemble has the largest entropy at its mean energy](PhyslibStatisticalMechanics/Ensembles/Canonical.md): `PhyslibStatisticalMechanics.Ensembles.Canonical`, 12 theorems, 2 definitions
+- [Counting states of an Einstein solid](PhyslibStatisticalMechanics/Ensembles/Counting.md): `PhyslibStatisticalMechanics.Ensembles.Counting`, 8 theorems, 5 definitions
+- [Local equivalence of ensembles for two-level sites](PhyslibStatisticalMechanics/Ensembles/Equivalence.md): `PhyslibStatisticalMechanics.Ensembles.Equivalence`, 5 theorems, 2 definitions
+- [Exchanging particles with a reservoir](PhyslibStatisticalMechanics/Ensembles/GrandCanonical.md): `PhyslibStatisticalMechanics.Ensembles.GrandCanonical`, 9 theorems, 5 definitions
 - [Gibbs weights have the largest entropy](PhyslibStatisticalMechanics/Ensembles/MaximumEntropy.md): `PhyslibStatisticalMechanics.Ensembles.MaximumEntropy`, 14 theorems, 4 definitions
+- [Maxwell speeds and translational equipartition](PhyslibStatisticalMechanics/Ensembles/Maxwell.md): `PhyslibStatisticalMechanics.Ensembles.Maxwell`, 9 theorems, 2 definitions
+- [The canonical distribution from a growing oscillator reservoir](PhyslibStatisticalMechanics/Ensembles/Reservoir.md): `PhyslibStatisticalMechanics.Ensembles.Reservoir`, 9 theorems, 5 definitions
+- [Equilibrium fluctuations and response to a field](PhyslibStatisticalMechanics/Ensembles/Response.md): `PhyslibStatisticalMechanics.Ensembles.Response`, 15 theorems, 4 definitions
 
 `Thermodynamics/`
 
+- [Temperature and equilibrium of two Einstein solids](PhyslibStatisticalMechanics/Thermodynamics/Contact.md): `PhyslibStatisticalMechanics.Thermodynamics.Contact`, 14 theorems, 2 definitions
 - [In contact with a heat bath the free energy is lowest in equilibrium](PhyslibStatisticalMechanics/Thermodynamics/FreeEnergy.md): `PhyslibStatisticalMechanics.Thermodynamics.FreeEnergy`, 3 theorems, 1 definition
+- [A first-order transition in a constrained two-phase model](PhyslibStatisticalMechanics/Thermodynamics/TwoPhase.md): `PhyslibStatisticalMechanics.Thermodynamics.TwoPhase`, 11 theorems, 3 definitions
