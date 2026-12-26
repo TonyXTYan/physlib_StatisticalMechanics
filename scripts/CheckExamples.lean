@@ -114,3 +114,98 @@ example : log (partitionSum (fun _ : Fin 2 => 0)) - log (partitionSum level) <
   quench_work_gt _ _ ⟨0, 1, by norm_num [level]⟩
 
 end
+
+noncomputable section
+
+-- A one-site periodic chain counts its self-bond exactly once.
+example (J : ℝ) : Ising.ringPartition 0 1 J 0 = 2 * exp J := by
+  rw [Ising.ringPartition_zero_field]
+  simp
+  ring
+
+example (μ : ℝ) :
+    GrandCanonical.meanNumber (LatticeGas.energy id (finRotate 3) 2) LatticeGas.number 1 μ =
+      3 / 2 ↔ μ = -2 := by
+  have h := LatticeGas.meanNumber_half_iff (LatticeGas.regular_ring 2) zero_lt_one 2 μ
+  norm_num at h
+  exact h
+
+-- Single-site Metropolis and heat bath from the same uniform initial law.
+private def ringEnergy := Ising.hamiltonian id (finRotate 3) 2 1
+private def flat := fun _ : Fin 3 → Bool => (0 : ℝ)
+
+example :
+    Tendsto (fun n : ℕ =>
+      (Transition.heatBath (gibbs ringEnergy) (gibbs_pos Summable.of_finite)).step^[n] (gibbs flat))
+      atTop (𝓝 (gibbs ringEnergy)) :=
+  Transition.tendsto_heatBath_gibbs ringEnergy (isProb_gibbs Summable.of_finite)
+
+example :
+    let L := Transition.heatBath (fun _ : Fin 3 → Bool => 1) (fun _ => zero_lt_one)
+    Tendsto (fun n : ℕ =>
+      (L.metropolis (gibbs ringEnergy) (gibbs_pos (hasSum_fintype _).summable)).step^[n] (gibbs flat))
+        atTop (𝓝 (gibbs ringEnergy)) :=
+  Transition.tendsto_site_metropolis_gibbs ringEnergy (isProb_gibbs (hasSum_fintype _).summable)
+
+-- The mean thermal energy of one mode at unit temperature.
+example : (Photon.mode 0 2).meanEnergy 1 ⟨1⟩ =
+    2 / (exp (((Temperature.mk 1).β 1 : ℝ) * 2) - 1) := by
+  rw [Photon.meanEnergy_eq 1 0 (by exact zero_lt_one) (by norm_num), zero_add]
+
+example : Tendsto (fun n : ℕ => PhyslibStatisticalMechanics.IdealGas.entropy 1 n 1 1 (n * 3) 4 / n)
+    atTop (𝓝 (PhyslibStatisticalMechanics.IdealGas.sackurTetrode 1 1 1 3 4)) :=
+  PhyslibStatisticalMechanics.IdealGas.entropy_per_particle_limit 1
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+-- Only the typical shells are kept for this word with two ones and one zero.
+example : Tendsto (fun n => BinarySites.typicalWord (1/8) (1/2) (1/4) n 2 1)
+    atTop (𝓝 (3 / 64)) := by
+  have h := BinarySites.tendsto_typicalWord (l := 1/8) (u := 1/2) (p := 1/4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2 1
+  norm_num at h
+  exact h
+
+example : 0 < -(-1 : ℝ) ∧ (1 : ℝ) / 1 ≤ 1 / (2-1) := by
+  simpa using SecondLaw.refrigerator (Tc := 1) (Th := 2) (W := -1) (Qh := -2) (Qc := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+example : VanDerWaals.slope 27 1 8 3 = 0 ∧ VanDerWaals.curvature 27 1 8 3 = 0 := by
+  rw [VanDerWaals.critical_iff (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+open Potentials
+
+example : IsMinOn (transform (fun x => x^2) 2) Set.univ 1 := by
+  rw [minimum_iff]
+  intro z _
+  nlinarith [sq_nonneg (z - 1)]
+
+example {z : ℝ × ℝ} :
+    second (-first (fun x => x.1 * x.2)) z = first (-second (fun x => x.1 * x.2)) z :=
+  maxwell_helmholtz (by fun_prop)
+
+example : HasDerivAt (fun u : ℝ => gibbsEnergy (u^2 / 2) u u 1 1) (-3) 3 := by
+  have hx := hasDerivAt_id' (3 : ℝ)
+  have h1 := hasDerivAt_const (3 : ℝ) (1 : ℝ)
+  have hu : HasDerivAt (fun x : ℝ => x^2 / 2) (3 * 1 - 1 * 0) 3 :=
+    ((hx.pow 2).div_const 2).congr_deriv (by norm_num)
+  exact (differentials hx h1 hx h1 hu).2.2.congr_deriv (by norm_num)
+
+-- A two-level Otto cycle with efficiency 1/2 and Carnot limit 2/3.
+open SecondLaw FiniteGibbs
+
+example :
+    let E := fun i : Bool => if i then (1 : ℝ) else 0
+    let H := fun i => 2 * E i
+    let p := gibbs (fun i => E i / 1)
+    let q := (thermalise H 3).step p
+    let p' := (thermalise E 1).step q
+    let Q := mean q H - mean p H
+    let W := Q + (mean p' E - mean q E)
+    p' = p ∧ 0 < Q ∧ 0 < W ∧ W / Q = 1 / 2 ∧ W / Q < 2 / 3 := by
+  intro E H p q p' Q W
+  rw [show (1 : ℝ) / 2 = 1 - 1 / 2 by norm_num, show (2 : ℝ) / 3 = 1 - 1 / 3 by norm_num]
+  exact otto (r := 2) (Th := 3) (Tc := 1) E ⟨true, false, by simp [E]⟩
+    (by norm_num) (by norm_num) (by norm_num)
+
+end

@@ -3,10 +3,12 @@
 Lean 4 proofs of statistical mechanics and thermodynamics, from counting microstates to
 thermal equilibrium, fluctuations and irreversible processes.
 
-**Read the proofs** on the [documentation website](https://tonyxtyan.github.io/physlib_StatisticalMechanics/)
-or in the [plain-text reference](docs/README.md). Both give the statements with their hypotheses.
-The [worked examples](scripts/CheckExamples.lean) include a two-level system in a heat bath
-and a three-state current that persists in a stationary distribution.
+**Read the proofs** in the [plain-text reference](docs/README.md), including every statement
+and its hypotheses. The [worked examples](scripts/CheckExamples.lean) include a two-level
+Otto engine, two samplers for the same interacting spins and a stationary current.
+
+The [documentation website](https://tonyxtyan.github.io/physlib_StatisticalMechanics/) is generated
+from the same library when GitHub Pages is enabled.
 
 The library uses [Physlib](https://github.com/TonyXTYan/physlib)'s canonical ensemble, temperature
 and Boltzmann constant. Physlib already gives the finite-state sums, the identity `F = U − TS`
@@ -63,6 +65,35 @@ The Markov convergence results apply to the stated transition rules. Interpretin
 path likelihood ratio as thermodynamic entropy production also requires a model of
 the reverse experiment. A sudden switch leaves the system's Shannon entropy unchanged.
 Its mean log ratio measures dissipated work relative to the new equilibrium.
+
+## Gases, radiation and thermodynamic potentials
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Classical ideal gas.** The phase-space integral gives the partition function. Differentiating the free energy yields `PV = Nk_B T` and entropy. Internal energy is `3Nk_B T/2`. The entropy per particle has the Sackur–Tetrode limit. | `IdealGas.partition_eq`, `pressure_mul_volume`, `internalEnergy_eq`, `entropy_per_particle_limit` (`Ensembles/IdealGas`) | Classical monatomic gas in a three-dimensional cube. Divide by `N!` and use a phase-space cell of volume `h³` per particle. Mass, cell scale, volume and temperature are positive. The limit holds at fixed temperature and volume per particle. |
+| **Radiation.** A single oscillator has geometric occupations independent of the energy zero. Its equilibrium law uniquely minimises free energy over trial laws of finite mean energy. The mean excitation energy gives Planck's law. | `Photon.probability_eq`, `hasSum_occupation`, `Photon.meanEnergy_eq`, `freeEnergy_minimum`, `planck_spectrum` (`Ensembles/Photon`) | One non-degenerate ladder with positive gap and temperature. For light use `hν` above the vacuum and assume a continuum mode density of `8πν²/c³` per volume and ordinary frequency, counting both polarisations. |
+| **Potentials.** A supporting tangent gives the Legendre minimum. The transforms give the differentials of Helmholtz energy, enthalpy and Gibbs energy. Mixed partials give all four Maxwell relations. | `minimum_of_convex`, `differentials`, `maxwell_internal`, `maxwell_enthalpy`, `maxwell_helmholtz`, `maxwell_gibbs` (`Thermodynamics/Potentials`) | The minimum uses convexity and a matching slope. For a reversible path at fixed composition assume `dU = T dS − P dV`. Maxwell relations require a twice continuously differentiable potential in its natural variables. |
+| **Van der Waals coexistence.** The critical point has `v = 3b`, `T = 8a/(27b)` and `P = a/(27b²)`. The critical isotherm crosses its tangent cubically. Maxwell's equal areas give equal endpoint potentials. An explicit subcritical pair has two mechanically stable volumes. | `critical_iff`, `critical_pressure`, `critical_crossing`, `maxwell_iff`, `coexistence_example` (`Thermodynamics/VanDerWaals`) | Assume the equation of state with positive attraction and excluded volume, `v > b`, and temperature in energy units. Coexistence requires equal pressure and negative slope at both endpoints. The example establishes existence for a particular choice of parameters. |
+
+## Heat engines and the second law
+
+Heat into a working body and work out of it count as positive. Temperature is in energy units
+and entropy in units of the Boltzmann constant. Microscopic detailed balance is compatible
+with irreversible heat transfer when the initial law differs from equilibrium.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Clausius inequality.** During one bath contact, entropy gain minus `Q/T` equals a non-negative mean log ratio. Summing local bounds over a cycle gives `∑ Qᵢ/Tᵢ ≤ 0`. | `entropy_balance`, `clausius_step`, `clausius_itinerary` (`Thermodynamics/SecondLaw`) | Finite state space, positive initial probabilities, fixed levels, positive bath temperature and detailed balance with Boltzmann weights. The cycle theorem takes the local bounds as input. |
+| **Carnot and Otto.** The Carnot efficiency deficit is proportional to entropy production. A finite Otto engine gives efficiency `1 − 1/r` and strictly positive work below the Carnot limit. | `efficiency_gap`, `carnot`, `refrigerator`, `two_contact_engine`, `otto` (`Thermodynamics/SecondLaw`) | Two positive bath temperatures with `Tc < Th`, cyclic energy balance and Clausius inequality. The microscopic bound uses two detailed-balance contacts and probability-preserving level changes. The Otto example assumes complete thermalisation, a nonconstant spectrum and uniform rescaling by `1 < r < Th/Tc`. |
+
+## Interactions, sampling and concentration
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Ising chain.** The full configuration sum is the trace of the transfer matrix power. Both roots give the exact finite answer. The logarithm of the dominant root gives the limiting reduced pressure per spin, differentiable even at zero field. | `ringPartition_eq_trace`, `ringPartition_eq`, `Ising.pressure_limit`, `differentiable_pressure` (`Ensembles/Ising`) | Nonempty one-dimensional periodic chain, uniform field and coupling, finite β. Count a bond from each site to its successor. |
+| **Lattice gas.** For pair energy `−ε nᵢ nⱼ`, the grand canonical law equals the Ising law at `J = ε/4` and field `dε/4 + μ/2`. Particle–hole symmetry fixes half filling at `μ = −dε/2`. | `energy_sub_mu_number`, `LatticeGas.probability_eq`, `probability_flip`, `meanNumber_half_iff` (`Ensembles/LatticeGas`) | Binary occupations on a finite regular lattice of degree d. Uniqueness of the half-filling chemical potential needs nonempty sites and positive β. |
+| **Local updates.** Both heat bath and single-site Metropolis updates converge in law to the same Gibbs distribution from any initial law. A positive power of the transition matrix suffices for convergence at all times. | `tendsto_of_block_pos`, `tendsto_heatBath_gibbs`, `tendsto_site_metropolis_gibbs` (`Dynamics/LocalUpdates`) | Finite nonempty product of finite nonempty site spaces, finite reduced energies and uniform random site selection. The concrete Metropolis proposal redraws a value uniformly, including the current one. No mixing time uniform in system size is claimed. |
+| **Large deviations.** Binary relative entropy bounds the tails exponentially and gives the exact log probability per site of a shell at fixed rational density in the limit. Restricting the mixture to typical shells preserves every fixed pattern probability in the limit. | `shell_tail_le`, `log_shellMass_limit`, `sum_shellMass_wordProbability`, `tendsto_typicalWord` (`Ensembles/Concentration`) | Independent binary sites with interior occupation probability p. Exact shells scale occupied and empty counts in a fixed positive integer ratio. Typical intervals have interior endpoints strictly bracketing p. |
 
 ## Use it in your project
 
@@ -123,7 +154,7 @@ Every push and pull request runs the build, the examples and the axiom audit. Th
 declaration in the library and permits only `propext`, `Classical.choice` and `Quot.sound`.
 
 After changing a statement or docstring, run `lake env lean --run scripts/AgentDocs.lean` and commit
-`docs/`. The build fails if the reference is out of date. The website is rebuilt when `main` changes.
+`docs/`. The build fails if the reference is out of date. The website workflow runs on relevant changes to `main`.
 
 Notes for agents who change this library: [AGENTS.md](AGENTS.md). Settled decisions: `.ai/memory/results/`.
 
