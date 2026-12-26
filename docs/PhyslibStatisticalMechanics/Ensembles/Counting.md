@@ -153,6 +153,20 @@ def bulkEntropy (n u : ℝ) : ℝ :=
   (n + u) * log (n + u) - n * log n - u * log u
 ```
 
+### `PhyslibStatisticalMechanics.Einstein.factorial_limit`
+
+Stirling asymptotics for the logarithm of `(a * l)!` per unit of scaling.
+
+```lean
+theorem PhyslibStatisticalMechanics.Einstein.factorial_limit {a : ℕ} (ha : 0 < a) :
+  Filter.Tendsto (fun l => Real.log ↑(a * l).factorial / ↑l - ↑a * (Real.log ↑l - 1)) Filter.atTop
+    (nhds (↑a * Real.log ↑a))
+```
+
+Hypotheses:
+
+- `ha : 0 < a`
+
 ### `PhyslibStatisticalMechanics.Einstein.entropy_limit`
 
 Entropy per unit of scaling converges to `bulkEntropy` for fixed positive

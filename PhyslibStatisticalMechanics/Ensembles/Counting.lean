@@ -84,7 +84,8 @@ theorem entropy_difference (n q : ℕ) :
 def bulkEntropy (n u : ℝ) : ℝ :=
   (n + u) * log (n + u) - n * log n - u * log u
 
-private theorem factorial_limit {a : ℕ} (ha : 0 < a) :
+/-- Stirling asymptotics for the logarithm of `(a * l)!` per unit of scaling. -/
+theorem factorial_limit {a : ℕ} (ha : 0 < a) :
     Tendsto (fun l : ℕ => log ((a * l).factorial : ℝ) / l - a * (log l - 1))
       atTop (𝓝 ((a : ℝ) * log a)) := by
   have hmul : Tendsto (fun l : ℕ => a * l) atTop atTop :=
