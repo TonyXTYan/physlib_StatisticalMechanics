@@ -61,6 +61,7 @@ private theorem integral_count_eq (f : ι → ℝ) : ∫ i, f i ∂Measure.count
     simp [measureReal_def]
   · rw [integral_undef h, tsum_eq_zero_of_not_summable fun h1 => h (integrable_count_iff.2 h1.norm)]
 
+omit [Countable ι] [MeasurableSingletonClass ι] in
 private theorem exp_eq (i : ι) :
     exp (-(T.β kB : ℝ) * 𝓒.energy i) = exp (-boltzmannExponent kB 𝓒 T i) := by
   rw [boltzmannExponent, neg_mul]
@@ -116,15 +117,19 @@ theorem isProb_probability [Nonempty ι] (h : IsDiscrete 𝓒)
   rw [h.probability_eq_gibbs]
   exact isProb_gibbs hZ
 
+omit [Countable ι] [MeasurableSingletonClass ι] in
 private theorem mul_exponent (q : ι → ℝ) (i : ι) :
     q i * boltzmannExponent kB 𝓒 T i = T.β kB * (q i * 𝓒.energy i) := by
   rw [boltzmannExponent]; ring
 
+omit [Countable ι] [MeasurableSingletonClass ι] in
 /-- `β⟨E⟩` is the mean of `βE`. -/
 theorem tsum_mul_boltzmannExponent (q : ι → ℝ) :
     ∑' i, q i * boltzmannExponent kB 𝓒 T i = T.β kB * ∑' i, q i * 𝓒.energy i := by
   simp only [mul_exponent, tsum_mul_left]
 
+omit [Countable ι] [MeasurableSingletonClass ι] in
+/-- `βE` has a finite mean if `E` has one. -/
 theorem summable_mul_boltzmannExponent {q : ι → ℝ} (hq : Summable fun i => q i * 𝓒.energy i) :
     Summable fun i => q i * boltzmannExponent kB 𝓒 T i := by
   simp only [mul_exponent]
