@@ -19,6 +19,7 @@ import PhyslibStatisticalMechanics.Ensembles.LatticeGas
 import PhyslibStatisticalMechanics.Thermodynamics.VanDerWaals
 import PhyslibStatisticalMechanics.Dynamics.LocalUpdates
 import PhyslibStatisticalMechanics.Ensembles.Photon
+import PhyslibStatisticalMechanics.Ensembles.PhotonMode
 import PhyslibStatisticalMechanics.Ensembles.Concentration
 import PhyslibStatisticalMechanics.Dynamics.Sampling
 import PhyslibStatisticalMechanics.Ensembles.QuantumModes

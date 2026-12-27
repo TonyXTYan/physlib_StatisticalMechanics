@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-907 theorems and 383 definitions (with structures and instances) in
-67 files.
+915 theorems and 384 definitions (with structures and instances) in
+68 files.
 
 **How to find something**
 
@@ -61,6 +61,7 @@ they are out of date.
 - [Gibbs weights have the largest entropy](PhyslibStatisticalMechanics/Ensembles/MaximumEntropy.md): `PhyslibStatisticalMechanics.Ensembles.MaximumEntropy`, 14 theorems, 4 definitions
 - [Maxwell speeds and translational equipartition](PhyslibStatisticalMechanics/Ensembles/Maxwell.md): `PhyslibStatisticalMechanics.Ensembles.Maxwell`, 9 theorems, 2 definitions
 - [One quantum oscillator and Planck's law](PhyslibStatisticalMechanics/Ensembles/Photon.md): `PhyslibStatisticalMechanics.Ensembles.Photon`, 11 theorems, 1 definition
+- [A single radiation mode in the discrete Gibbs ensemble](PhyslibStatisticalMechanics/Ensembles/PhotonMode.md): `PhyslibStatisticalMechanics.Ensembles.PhotonMode`, 8 theorems, 1 definition
 - [One orbital in a particle reservoir](PhyslibStatisticalMechanics/Ensembles/QuantumModes.md): `PhyslibStatisticalMechanics.Ensembles.QuantumModes`, 15 theorems, 4 definitions
 - [Blackbody radiation](PhyslibStatisticalMechanics/Ensembles/Radiation.md): `PhyslibStatisticalMechanics.Ensembles.Radiation`, 9 theorems, 3 definitions
 - [The canonical distribution from a growing oscillator reservoir](PhyslibStatisticalMechanics/Ensembles/Reservoir.md): `PhyslibStatisticalMechanics.Ensembles.Reservoir`, 9 theorems, 5 definitions
