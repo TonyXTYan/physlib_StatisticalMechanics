@@ -1,7 +1,7 @@
 # physlib_StatisticalMechanics
 
 Lean 4 proofs of statistical mechanics and thermodynamics, from counting microstates to
-thermal equilibrium, fluctuations and irreversible processes.
+thermal equilibrium, transport, fluctuations and irreversible processes.
 
 **Read the proofs** in the [plain-text reference](docs/README.md), including every statement
 and its hypotheses. The [worked examples](scripts/CheckExamples.lean) include a two-level
@@ -98,6 +98,40 @@ with irreversible heat transfer when the initial law differs from equilibrium.
 | **Sampling uncertainty.** The variance of an average of n observations equals the sum of n diagonal variances and twice the lag covariances weighted by n − lag, divided by n². For uncorrelated readings it falls as 1/n. Repeating one reading gives no reduction. | `variance_average`, `uncorrelated`, `repeated` (`Dynamics/Sampling`) | Probability on a finite trajectory space, n positive and covariance depending only on lag inside the window. The identity uses population covariances. It gives no error guarantee for an estimate from one chain. |
 | **Local updates.** Both heat bath and single-site Metropolis updates converge in law to the same Gibbs distribution from any initial law. A positive power of the transition matrix suffices for convergence at all times. | `tendsto_of_block_pos`, `tendsto_heatBath_gibbs`, `tendsto_site_metropolis_gibbs` (`Dynamics/LocalUpdates`) | Finite nonempty product of finite nonempty site spaces, finite reduced energies and uniform random site selection. The concrete Metropolis proposal redraws a value uniformly, including the current one. No mixing time uniform in system size is claimed. |
 | **Large deviations.** Binary relative entropy bounds the tails exponentially and gives the exact log probability per site of a shell at fixed rational density in the limit. Restricting the mixture to typical shells preserves every fixed pattern probability in the limit. | `shell_tail_le`, `log_shellMass_limit`, `sum_shellMass_wordProbability`, `tendsto_typicalWord` (`Ensembles/Concentration`) | Independent binary sites with interior occupation probability p. Exact shells scale occupied and empty counts in a fixed positive integer ratio. Typical intervals have interior endpoints strictly bracketing p. |
+
+## Transport and molecular motion
+
+A shared example is a walker that moves one spacing a to the left or right every Δt.
+Its mean square displacement grows as 2Dt with D = a²/(2Δt). The same D enters
+the discrete heat equation for expected observables. In a weak field the drift
+response is D/(k_B T) when the forward and backward steps obey local detailed balance.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Heat conduction.** An insulated network conserves energy. Entropy production is non-negative and vanishes precisely when every conducting edge has equal endpoint temperatures. A forward Euler step preserves energy, bounds temperatures and cannot lower entropy under the step limit. | `conservative`, `production_zero_iff`, `energy_deriv`, `entropy_deriv`, `step_energy`, `step_bounds`, `step_entropy` (`Dynamics/HeatConduction`) | Symmetric non-negative Fourier conductances, constant positive heat capacities and positive absolute temperatures. For the step bounds and entropy require Δt ≥ 0 and Δt ∑ⱼ Gᵢⱼ ≤ Cᵢ at each cell. Time derivatives assume the heat equation at the point of interest. |
+| **Diffusion.** Exact walk moments, the discrete heat equation and the Einstein relation for linear mobility. | `walk_mean`, `walk_variance`, `heat_equation`, `mean_square_displacement`, `balance_iff`, `einstein` (`Dynamics/Diffusion`) | Independent line jumps of fixed length at fixed positive time intervals. The heat equation uses equal jump probabilities. For the force response assume a forward/backward ratio exp(Fa/(k_B T)) at positive temperature. |
+| **Kinetic pressure and collisions.** Wall impulse and frequency give the pressure contribution of one particle. The Maxwell average gives P = n k_B T. The mean free path is 1/(nσ) for fixed targets and 1/(√2 nσ) for identical moving particles. | `wall_momentum`, `average_wall`, `maxwell_pressure`, `swept_volume`, `survival_limit`, `fixed_path`, `moving_path` (`Dynamics/KineticTheory`) | Elastic walls, positive dimension, n the number density. Collision rates use the dilute swept-volume model with constant cross section σ. Fixed targets use independent short trials. Moving particles use a Maxwell relative-speed law with half the single-particle Gaussian parameter. |
+
+## Magnetism, quantum gases and thermal radiation
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Magnetism.** The single-spin moment is μ tanh(βμB), with slope βμ² at zero field. The zero-field Weiss equation has only the zero solution for k ≤ 1 and exactly two additional opposite solutions for k > 1. The reduced response is 1/(1−k) for k < 1. | `moment_eq`, `curie`, `weiss_threshold`, `ordered`, `curie_weiss` (`Ensembles/Magnetism`) | Two magnetic orientations. The Weiss closure replaces neighbours by their mean, with k = βzJ for z identical neighbours. The classification concerns self-consistent solutions. The finite Ising Gibbs mean still vanishes at zero field. |
+| **Ideal Fermi gas.** Counting states gives a density proportional to √E and the Fermi energy at fixed number density n. At zero temperature U/V = 3nE_F/5 and P = 2nE_F/5. The number and energy integrals approach their filled-state values as temperature tends to zero. | `count_deriv`, `count_fermiEnergy`, `energy_density`, `degeneracy_pressure`, `number_limit`, `energy_limit` (`Ensembles/FermiGas`) | Three-dimensional continuum, dispersion p²/(2m) and g/h³ states per phase-space volume including degeneracy. The pressure derivative fixes particle number. The low-temperature limits fix positive chemical potential. |
+| **Solid heat capacity.** Both Einstein and Debye models approach 3 k_B per atom at high temperature. At low temperature the Einstein contribution freezes out exponentially and the Debye capacity is asymptotic to (12π⁴/5) k_B (T/θ)³. | `capacity_derivative`, `mode_frozen_ratio`, `einstein_classical`, `debye_modes`, `debye_low`, `debye_classical` (`Ensembles/SolidHeat`) | Independent harmonic modes of fixed frequency at constant volume. Three equal gaps per atom for Einstein. Debye uses density 9u² on fractional frequencies from zero to one, with cut-off temperature θ. |
+| **Blackbody radiation.** Integrating the Planck spectrum gives the Stefan–Boltzmann coefficient 2π⁵ k_B⁴/(15 h³ c²). The frequency and wavelength shapes each have a unique maximum. The wavelength peak varies as 1/T. Pressure is a third of the energy density. | `planck_integral`, `stefan_boltzmann`, `wien_peak`, `wien_displacement`, `Radiation.pressure`, `Radiation.entropy_density` (`Ensembles/Radiation`) | Positive absolute temperature, ordinary frequency, continuum mode count including two polarisations and isotropic directions. The entropy density uses the zero-chemical-potential Euler relation. |
+
+## Reactions and sampling errors
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Chemical equilibrium.** Differentiating the ideal Helmholtz energy along one reaction gives mass action. An interior equilibrium minimises the free energy strictly against any distinct positive composition on the reaction line. The van 't Hoff equation gives the temperature derivative of log K. | `free_deriv`, `mass_action`, `quotient_of_min`, `Chemical.strict_minimum`, `isomerisation`, `van_t_Hoff`, `ratio_law` (`Thermodynamics/Chemical`) | Integer stoichiometry, positive dimensionless activities, ideal mixing at fixed volume. Use matching standard states for K and the reaction free energy G. At fixed pressure for standard Gibbs energy, H = G − TG′ is reaction enthalpy. The integrated formula takes constant enthalpy and entropy differences. |
+| **Monte Carlo error.** A common part in the transition rows gives an L² contraction and geometric autocovariance bound. The variance of the mean of n stationary readings is at most (2−δ) Var(f)/(nδ). Chebyshev then bounds the probability of a specified error. | `gap_of_common`, `metropolis_gap`, `block_gap`, `lag_bound`, `variance_bound`, `stationary_error`, `mixing_bias` (`Dynamics/MonteCarlo`) | Finite chain with stationary law p. Each row dominates δp for 0 < δ ≤ 1, possibly after grouping steps. The variance bound also accepts a direct L² contraction. The probability result uses stationary pair laws. The separate transient bound concerns a single reading. |
+
+For a fresh independent draw at every step, δ = 1 recovers Var(f)/n. For a slowly
+mixing chain the bound can be much larger. The contraction and population variance
+are inputs to the error bound. Estimates of either from a single run carry their
+own uncertainty.
 
 ## Use it in your project
 
