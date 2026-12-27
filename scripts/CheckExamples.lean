@@ -848,4 +848,210 @@ example :
   linarith
 end LocalHydrostatics
 
+namespace ThermalFields
+
+open Quantum
+open scoped ComplexOrder
+
+-- At the midpoint of the KMS strip the two transition terms each contribute 2/5.
+example : KMS.correlation (KMS.twoLevels 1) (2*log 2) KMS.flip KMS.flip
+    (Complex.I * (log 2 : ℝ)) = 4/5 := by
+  rw [KMS.qubit, KMS.phase_imag, KMS.phase_imag, QuantumModes.fermi, two_mul, mul_one,
+      exp_add, neg_mul_neg, mul_one, exp_neg, exp_log (by norm_num : (0:ℝ) < 2)]
+  norm_num [Complex.exp_log]
+
+-- Population 1/2, rates 1 and 2. The net downward flux is 1/2.
+open DetailedBalance in
+example : DetailedBalance.production (log 2) 1 3 (1/2) = log 2 / 2 := by
+  norm_num [DetailedBalance.production, DetailedBalance.current, up, down, upRate, downRate, QuantumModes.fermi,
+    exp_log, log_div]
+  ring
+
+-- A cold start, one half-life, equilibrium population 1/3.
+example : MasterEquation.excited (log 2) 1 1 0 (log 2) = 1/6 := by
+  norm_num [MasterEquation.excited, Thermalisation.population, QuantumModes.fermi,
+    exp_log, exp_neg]
+
+-- Positivity holds even for a pure initial superposition with imaginary coherence.
+example (t : ℝ) (ht : 0 ≤ t) :
+    (MasterEquation.solution 1 2 3 (1/2) (Complex.I/2) t).PosSemidef := by
+  exact (MasterEquation.physical 1 2 (by norm_num : (0:ℝ) ≤ 3) ht
+    (by norm_num : (1/2 : ℝ) ∈ Set.Icc (0:ℝ) 1)
+    (by norm_num [Complex.normSq_div] : Complex.normSq (Complex.I/2) ≤
+      (1/2 : ℝ) * (1-1/2))).1
+
+-- The oscillator noise has a finite static value.
+open FluctuationDissipation in
+example : Tendsto (noise (spectrum 1 2 (1/2))) (𝓝[≠] 0) (𝓝 (1/16)) := by
+  have h := (spectrum_zero (β := 1) (Ω := 2) (by norm_num) (by norm_num) (1/2)).2
+  norm_num at h ⊢
+  exact h
+
+-- This boost halves the photon energy and dpₓ, preserving dpₓ/E.
+open MassShell in
+example : HasDerivAt (longitudinal 0 (log 2)) (1/2) 1 := by
+  have h := jacobian (a := 0) (by norm_num) (log 2) 1 (by norm_num [energy])
+  rw [energy_boost (by norm_num)] at h
+  norm_num [energy, cosh_eq, sinh_eq, exp_neg, exp_log] at h
+  exact h
+
+-- Contraction of a massless isotropic stress tensor after an arbitrary boost.
+open StressEnergy MassShell in
+example (y : ℝ) :
+    Matrix.trace ((minkowskiMatrix * perfect 3 1 (velocity y))^2) = 12 := by
+  rw [perfect_contraction 3 1 (velocity_unit y)]
+  norm_num
+
+-- Opposite pairs start with products 4 and 2. H decreases strictly for all finite times.
+open CollisionEntropy CollisionEntropy.FourBeam in
+example : StrictAntiOn (fun t => H (evolve ![1,4,1,2] 1 t)) (Set.Ici 0) := by
+  apply H_strict _ zero_lt_one
+  · norm_num [imbalance, forward, reverse, channel]
+  · intro i
+    fin_cases i <;> norm_num
+
+-- The Fermi occupation is one half at μ = E. Its derivative in μ is β/4 there.
+open QuantumGas in
+example : HasDerivAt (fun μ => occupation .fermion (2*(4-μ))) (1/2) 4 := by
+  have h := chemical_response (β := 2) (E := 4) (μ := 4) (valid_fermion _)
+  norm_num [QuantumGas.variance, QuantumGas.factor, QuantumGas.sign, QuantumGas.occupation] at h
+  exact h
+
+-- A single oscillator with βω = log 2 has mean occupation one.
+example : Propagator.boson (log 2) 1 0 = 3/2 := by
+  rw [Propagator.equal_time]
+  norm_num [QuantumModes.bose, exp_log]
+
+-- The complete integer-frequency reconstruction gives the same value.
+example : HasSum (fun n : ℤ => 1 / (log 2 * (Matsubara.bosonic (log 2) n ^ 2 + 1)))
+    (3/2) := by
+  have h := Matsubara.boson_sum (log_pos (by norm_num : (1:ℝ) < 2)) zero_lt_one
+  norm_num [QuantumModes.bose, exp_log] at h ⊢
+  exact h
+
+-- For the same dimensionless gap the fermion occupation is 1/3.
+example : HasSum (fun n : ℤ => 1 / (log 2 * (Matsubara.fermionic (log 2) n ^ 2 + 1)))
+    (1/6) := by
+  have h := Matsubara.fermion_sum (log_pos (by norm_num : (1:ℝ) < 2)) 1
+  norm_num [QuantumModes.fermi, exp_log] at h ⊢
+  exact h
+
+example : PhotonGas.energyVariance 2 = 128*π^2/15 := by
+  have ht : (0 : ℝ) < 2 := by norm_num
+  rw [PhotonGas.fluctuation ht, PhotonGas.capacity_eq ht, PhotonGas.energy_eq ht]
+  ring
+
+private theorem acc : 0 < 2*π := by positivity
+
+-- At a = 2π the finite part of the vacuum correlation is 1/12.
+example : Tendsto (fun s => Vacuum.sample (2*π) s - Vacuum.twoPoint s 0)
+    (𝓝[≠] 0) (𝓝 (1/12)) := by
+  convert Vacuum.coincidence_limit acc using 2
+  field_simp
+  ring
+
+-- Evaluate the regulated Fourier integral at gap log 2.
+example : Tendsto (Detector.regulated (2*π) (log 2)) (𝓝[>] 0)
+    (𝓝 ((log 2 / (2*π) : ℝ) : ℂ)) := by
+  have h := Detector.fourier_limit acc (log 2)
+  rw [Detector.response, ite_eq_right (log_pos (by norm_num : (1:ℝ) < 2)).ne',
+      mul_div_cancel_left₀ _ acc.ne', exp_log (by norm_num : (0:ℝ) < 2)] at h
+  norm_num at h ⊢
+  exact h
+
+-- A bosonic field gives a two-level detector a stationary population of 1/3.
+example : Detector.rate 1 (2*π) (log 2) / Rindler.total 1 (2*π) (log 2) = 1/3 := by
+  rw [Rindler.population acc one_ne_zero (log_pos (by norm_num : (1:ℝ) < 2)).le,
+      Tolman.excited, QuantumModes.fermi_probability, Rindler.temperature, div_self acc.ne']
+  norm_num [QuantumModes.fermi, exp_log]
+
+-- At radius 4M the acceleration temperature accounts for a quarter of the
+-- equilibrium temperature. Their ratio only approaches one at the horizon.
+example : Rindler.temperature (Hawking.acceleration 1 4) / Hawking.localTemperature 1 4 = 1/4 := by
+  rw [(Hawking.acceleration_ratio (by norm_num) (by norm_num)).1]
+  norm_num
+
+-- Integrating the first law between positive masses removes the additive constant.
+example (S : ℝ → ℝ) (d : ∀ m > 0, HasDerivAt S (1/Hawking.temperature m) m) :
+    S 1 - S 2 = -12*π := by
+  have h := AreaLaw.change d (show (0:ℝ) < 2 by norm_num) (δ := -1) (by norm_num)
+  norm_num at h
+  rw [h]
+  ring
+
+-- Stop at mass one. No zero-mass endpoint is used.
+example : Evaporation.massAt 2 (1/3) 7 = 1 := by
+  have h := (Evaporation.endpoints (m := 1) (M := 2) (α := 1/3)
+    (by norm_num) (by norm_num) (by norm_num)).2
+  norm_num [Evaporation.lifetime] at h
+  exact h
+
+end ThermalFields
+
+namespace ThermalWitnesses
+open Quantum Set MeasureTheory
+open scoped ComplexOrder
+
+-- The unnormalised KMS test alone does not force positivity.
+example {d : Type*} [Fintype d] [DecidableEq d] [Nonempty d]
+    (E : d → ℝ) (β : ℝ) :
+    KMS.IsKMS E β (-KMS.density E β) ∧ ¬ (-KMS.density E β).PosSemidef := by
+  constructor
+  · intro A B
+    rw [Matrix.neg_mul, Matrix.neg_mul, Matrix.trace_neg, Matrix.trace_neg]
+    exact congrArg Neg.neg (KMS.isKMS_density E β A B)
+  intro h
+  obtain ⟨i⟩ := ‹Nonempty d›
+  have hd := h.diag_nonneg (i := i)
+  simp only [Matrix.neg_apply, KMS.density, Matrix.diagonal_apply_eq,
+    neg_nonneg] at hd
+  exact (KMS.weight_pos E β i).not_ge hd.1
+
+-- Fixed-temperature occupation is strictly below one.
+example (z : ℝ) : QuantumGas.occupation .fermion z < 1 := by
+  rw [QuantumGas.occupation_fermion]
+  exact (DetailedBalance.thermal_interior _).2
+
+-- At any permitted nonzero power one can satisfy the assumed outgoing entropy rate.
+open Evaporation in
+example {M α t : ℝ} (h : 0 < M^3 - 3*α*t) :
+    HasDerivAt (fun u => (4/3) * (AreaLaw.entropy M - AreaLaw.entropy (massAt M α u)))
+      (4 * power α (massAt M α t) / (3 * Hawking.temperature (massAt M α t))) t := by
+  refine (((entropy_rate h).const_sub (AreaLaw.entropy M)).const_mul (4/3)).congr_deriv ?_
+  ring
+
+-- A genuinely dissipative instantaneous quantum collision on four distinct beams.
+section Channel
+open CollisionEntropy QuantumGas
+private def C (_ : Unit) := FourBeam.channel
+private def w (_ : Unit) : ℝ := 1
+private def f : Fin 4 → ℝ := ![1/2,1/2,1/4,1/4]
+private def path (s : Species) (t : ℝ) (i : Fin 4) := f i + t * net C (quantumRates s C w f) i
+
+example (s : Species) :
+    SolvesQuantum s C w (path s) 0 ∧
+    (∀ i, Interior s (path s 0 i)) ∧
+    0 < quantumProduction s C w (path s 0) ∧
+    HasDerivAt (fun t => ∑ i, modeEntropy s (path s t i))
+      (quantumProduction s C w (path s 0)) 0 := by
+  have h0 : path s 0 = f := by funext i; simp [path]
+  have h : SolvesQuantum s C w (path s) 0 := by
+    intro i
+    rw [h0]
+    simpa only [one_mul, path] using (((hasDerivAt_id' (0:ℝ)).mul_const
+       (net C (quantumRates s C w f) i)).const_add (f i))
+  have hi : ∀ i, Interior s (path s 0 i) := by
+    intro i
+    rw [h0]
+    cases s <;> fin_cases i <;> norm_num [f, Interior, factor, sign]
+  refine ⟨h, hi, ?_, (quantum_H (fun _ => zero_le_one) h hi).1⟩
+  rw [h0]
+  simp only [quantumProduction, Fintype.sum_unique, w, one_mul]
+  have hp : 0 < loss s (C ()) f ∧ loss s (C ()) f < gain s (C ()) f := by
+    cases s <;> norm_num [loss, gain, C, f, FourBeam.channel, forward, reverse, factor, sign]
+  exact mul_pos (sub_pos.mpr hp.2) (sub_pos.mpr (log_lt_log hp.1 hp.2))
+end Channel
+
+end ThermalWitnesses
+
 end

@@ -1,7 +1,7 @@
 # physlib_StatisticalMechanics
 
 Lean 4 proofs of statistical mechanics and thermodynamics, from counting microstates to
-thermal equilibrium, transport, fluctuations, quantum states and gravitating matter.
+thermal equilibrium, transport, fluctuations, quantum states, free fields and gravitating matter.
 
 **Read the proofs** in the [plain-text reference](docs/README.md), including every statement
 and its hypotheses. The [worked examples](scripts/CheckExamples.lean) include a two-level
@@ -171,6 +171,61 @@ redshift the two contributions cancel exactly.
 | **Virial balance.** Newtonian attraction gives the gravitational virial and a boundary term in a time average. An isolated homologous sequence has negative heat capacity. | `forceVirial_eq`, `average_balance`, `limiting_balance`, `negative_heat_capacity`, `hotter_smaller` (`Dynamics/Virial`) | Collision-free trajectories with gravitational pair forces, bounded scalar virial and convergent averages for the long-time relation. Three classical translational degrees of freedom, fixed particle count and U = −B/R with B fixed for the thermal sequence. |
 | **Circular binary.** Two unit masses on opposite circular orbits satisfy the Newtonian virial assumptions for all time, with K = 1 and U = −2. | `BinaryOrbit.exists_circular_binary` (`Dynamics/BinaryOrbit`) | Plane, no external forces, G = 4 and unit orbital radius and speed. This is a mechanical example. The thermal gas closure is separate. |
 | **Stellar equilibrium.** The Schwarzschild interior solves both stellar structure equations. A cold Fermi gas obeys e + P = nμ and its pressure equation is equivalent to d(Nμ)/dr = 0 in the interior. | `regular_centre`, `interior_tov`, `interior_clock_deriv`, `central_limit`, `weak_field`, `ColdFermi.enthalpy`, `ColdFermi.sound_speed`, `ColdFermi.hydrostatic_iff` (`Relativistic/Stellar`) | Static spherical perfect fluid in G = c = 1 units. The exact interior assumes uniform energy density and 0 < 2M/R < 8/9. The separate gas assumes positive mass, isotropic occupied momenta and zero temperature. Hydrostatic equivalence uses positive interior density and lapse, differentiable Fermi momentum, and the mass and lapse equations. No dynamical stability assumption or conclusion. |
+
+## Equilibrium correlations and thermal contact
+
+Set ℏ = k_B = 1. At βΔ = log 2 the bath has twice the spectral weight
+at +Δ as at −Δ for a Hermitian observable. A two-level thermometer with
+equal coupling to the two lines decays twice as fast as it excites.
+Its equilibrium excited population is 1/3.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Kubo–Martin–Schwinger condition.** The Gibbs correlation is entire and bounded on the thermal strip. The upper boundary reverses the order of the operators. The boundary identity characterises the Gibbs state. | `KMS.entire`, `strip_bound`, `boundary`, `isKMS_iff` (`Quantum/KMS`) | Full matrix algebra on a finite nonempty energy basis, degeneracies allowed. The converse requires trace one and all operator pairs. The strip uses β ≥ 0. |
+| **Detailed balance.** Reversing a spectral line multiplies its weight by exp(−βω). Entropy production of the two-level rate equation is strictly positive away from thermal equilibrium. | `DetailedBalance.reverse_line`, `rates_from_lines`, `production_positive_iff` (`Quantum/DetailedBalance`) | Sum all transitions at a signed frequency, with adjoint operators for the reverse line. A rate ratio needs nonzero denominator. The entropy derivative uses positive total rate and interior population. |
+| **Thermal master equation.** A unique qubit solution has a Kraus representation and tends to the Gibbs state. The population entropy minus β times the mean energy increases strictly for a nonthermal initial population. | `MasterEquation.unique`, `kraus_solution`, `second_law`, `relaxes` (`Quantum/MasterEquation`) | Prescribed time-independent raising and lowering generator with thermal rates and no additional dephasing. Non-negative elapsed time and total rate for the channel, positive rate for relaxation. The entropy statement concerns the populations. |
+| **Fluctuation and dissipation.** Symmetrised noise and the absorptive part of the response obey the finite spectral relation. A damped oscillator has a finite continuous noise limit at zero frequency. | `FluctuationDissipation.finite_fdt`, `forced`, `oscillator_fdt`, `spectrum_zero` (`Quantum/FluctuationDissipation`) | Hermitian observable in finite Gibbs equilibrium and βω ≠ 0 for the coth formula. A zero-frequency line may carry noise without absorption. The continuous example assumes equilibrium detailed balance, positive temperature, damping and natural frequency, with no added elastic line. |
+
+## Relativistic kinetic theory
+
+For these results the metric has signature (+,−,−,−). The local temperature
+and the chemical potential including rest energy belong to the rest frame.
+A change of observer changes the coordinate cell volume by E′/E.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Distribution on the mass shell.** The Boltzmann factor is a Lorentz scalar. The momentum integral uses the invariant measure d³p/E. | `MassShell.scalar`, `jacobian`, `integral_boost` (`Relativistic/Distribution`) | Future mass shell, excluding the zero four-vector. General Lorentz transformation for the scalar identity. The integral uses an axial boost and assumes integrability in both frames. |
+| **Current and stress-energy.** The first two moments transform as a vector and a tensor. Isotropy gives the perfect fluid form. The classical exponential distribution realises it. | `StressEnergy.current_transform`, `stress_transform`, `isotropic_stress`, `classical_fluid` (`Relativistic/StressEnergy`) | Scalar distribution with integrable moments in the two frames of an axial boost. The classical example proves integrability for β > 0. |
+| **Boltzmann H-theorem.** Binary collisions conserve four-momentum and decrease H. An explicit elastic four-beam solution decreases H strictly unless initially balanced. | `CollisionEntropy.four_conservation`, `H_antitone`, `FourBeam.solves`, `FourBeam.H_strict` (`Relativistic/CollisionEntropy`) | Finite equally weighted momentum cells, positive occupations, factorised input and equal non-negative coefficients for both directions. Assume equal total incoming and outgoing four-momentum on each channel for conservation. The general theorem assumes a solution, and the strict example takes a positive coefficient. |
+| **Bose and Fermi gases.** The chemical response is β times the occupation variance. Stimulation and blocking give a quantum H-theorem. Integrated momentum flux agrees with grand pressure and satisfies the Euler relation. | `QuantumGas.chemical_response`, `quantum_H`, `grand_pressure`, `gas_euler` (`Relativistic/QuantumGas`) | One internal state and positive temperature. The quantum H-theorem assumes an interior solution of the finite, factorised gain and loss equations with a common non-negative coefficient in both directions. The continuum integrals use μ < m for bosons and arbitrary μ for fermions. No condensate term is included. |
+
+## Free thermal fields
+
+The imaginary-time convention uses exp(+iντ) in the forward transform
+and exp(−iντ)/β in the inverse. The real-time vacuum calculation below uses
+signature (−,+,+,+) and takes its boundary value from below.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Imaginary-time propagators.** Summing oscillator weights and taking the fermionic trace give the kernels, the jumps at the boundary and the Green identities. | `Propagator.number_sum`, `fermion_trace`, `boson_green`, `fermion_green` (`Fields/Propagator`) | Positive β, unit-mass oscillator of positive frequency with the adjacent-level selection rule, and one free fermion level measured from μ. Endpoints are one-sided. |
+| **Matsubara expansion.** Periodicity and antiperiodicity select the even and odd multiples of π/β. The resolvents reconstruct both kernels. | `Matsubara.boson_transform`, `fermion_transform`, `boson_series`, `fermion_series`, `fermion_sum` (`Fields/Matsubara`) | Free modes as above. The boson series includes the zero mode. For the fermion, subtract the known zero-energy kernel carrying the jump before summing the residual. |
+| **Photon gas.** The momentum-ball volume gives the density of states. Integrating gives number density, energy density u, heat capacity and energy variance per unit volume, and outward flux u/4. | `PhotonGas.two_polarisations`, `energy_eq`, `fluctuation`, `flux` (`Fields/PhotonGas`) | Independent massless modes, c = 1, T > 0, two transverse polarisations, μ = 0, no vacuum energy and one state per (2π)³ per polarisation per unit volume. The flux assumes isotropy. |
+| **Vacuum correlations.** Restriction to a uniformly accelerated orbit is stationary. Subtracting the inertial pole gives a finite coincidence limit, and the regulated Fourier integral can be shifted inside the analytic strip. | `Vacuum.interval`, `coincidence_limit`, `pullback`, `contour_shift` (`Fields/Vacuum`) | Given the four-dimensional Minkowski vacuum two-point function of a massless scalar with the Wightman boundary prescription. Nonzero proper-time separation before taking the limit. |
+
+## Accelerated thermometers and horizons
+
+A supported thermometer outside a Schwarzschild black hole gives a useful
+distinction between two temperatures. The ratio of its local acceleration
+temperature to the local Tolman temperature T_H/N is (2M/r)². It is
+1/4 at r = 4M and tends to one as the horizon is approached from outside.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Unruh–DeWitt response.** A contour shift and Euler's beta integral evaluate the Fourier transform, including its zero-gap limit. The two rates obey thermal detailed balance. | `Detector.regulated_integrable`, `contour_beta`, `fourier_limit`, `zero_gap`, `detailed_balance` (`Fields/Detector`) | The preceding vacuum input, positive uniform acceleration and a stationary, pointlike, linearly coupled probe. The leading-order rate is taken to be the boundary Fourier transform. Finite-time switching is outside this model. |
+| **Rindler equilibrium.** A uniformly accelerated probe reads T = a/(2π). Static probes at different distances from the horizon agree after lapse weighting. | `Rindler.metric`, `proper_acceleration`, `fourier_temperature_iff`, `tolman`, `relaxes` (`Fields/Rindler`) | Right wedge, positive distance and time scale. A nonzero coupling and positive gap identify a unique temperature. Relaxation uses the two-level master equation with the computed rates. |
+| **Schwarzschild temperature.** The circumference to proper-radius limit in the Euclidean radial plane fixes T = 1/(8πM). The acceleration temperature agrees with the local equilibrium temperature in the near-horizon ratio limit. | `Hawking.cone_limit`, `regular_iff`, `occupation`, `acceleration_ratio`, `near_horizon` (`Relativistic/Hawking`) | Positive mass in Planck units. Identify imaginary time period with inverse temperature and impose Euclidean regularity. Static thermal equilibrium outside the horizon. This calculation leaves particle creation during collapse and greybody factors open. |
+| **Area law.** The first law fixes entropy up to a constant and gives negative heat capacity. Nondecreasing total horizon area bounds the fraction of energy radiated in a merger. | `AreaLaw.first_law`, `unique_up_to_constant`, `heat_capacity`, `radiated_bound` (`Relativistic/AreaLaw`) | Use dS = dM/T and fix the constant by S = A/4. The merger bound assumes the area inequality, two initially separated Schwarzschild holes and a Schwarzschild remnant with no extra energy input. |
+| **Evaporation.** The unique positive solution obeys M(t)³ = M₀³ − 3αt. Ideal photon emission from the horizon area gives α = 1/(15360π). | `Evaporation.blackbody`, `solves`, `unique`, `endpoints`, `net_entropy` (`Relativistic/Evaporation`) | Prescribe outward power P = α/M², constant α > 0 and no incoming energy. Stop at a positive mass. The coarse-grained total entropy result assumes outgoing entropy rate 4P/(3T). The endpoint at zero mass is outside the model. |
 
 ## Use it in your project
 
