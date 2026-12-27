@@ -6,7 +6,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Logic.Equiv.Fin.Rotate
-import PhyslibStatisticalMechanics.Ensembles.MaximumEntropy
+import PhyslibStatisticalMechanics.Ensembles.Response
 
 /-!
 # The Ising model on a finite set of bonds and the periodic chain
@@ -68,6 +68,41 @@ theorem partitionSum_neg_field [DecidableEq V] (l r : E → V) (β J h : ℝ) :
       partitionSum (fun σ => β * hamiltonian l r J h σ) := by
   simp only [partitionSum, tsum_fintype]
   exact Fintype.sum_equiv (flip V) _ _ fun σ => by rw [hamiltonian_flip]
+
+open FiniteGibbs
+
+/-- The finite-volume Gibbs mean of total magnetisation vanishes at zero
+field, even if a short simulation stays in one phase. -/
+theorem mean_zero_field [DecidableEq V] (l r : E → V) (β J : ℝ) :
+    mean (gibbs (fun σ => β * hamiltonian l r J 0 σ)) magnetisation = 0 := by
+  let p := gibbs (fun σ => β * hamiltonian l r J 0 σ)
+  have same (σ : V → Bool) : p (flip V σ) = p σ := by
+    simp only [p, gibbs, hamiltonian_flip, neg_zero]
+  have h : mean p magnetisation = -mean p magnetisation := by
+    unfold mean
+    rw [← Finset.sum_neg_distrib]
+    apply Fintype.sum_equiv (flip V)
+    intro σ
+    rw [same, magnetisation_flip, mul_neg, neg_neg]
+  change mean p magnetisation = 0
+  linarith
+
+/-- Exact zero-field susceptibility of a finite spin system. The derivative
+of the mean total magnetisation equals β times its second moment. Divide by
+the site count for the response per spin. No infinite-volume limit is taken. -/
+theorem susceptibility_zero_field [DecidableEq V] (l r : E → V) (β J : ℝ) :
+    HasDerivAt (fun h => mean (gibbs (fun σ => β * hamiltonian l r J h σ)) magnetisation)
+      (β * mean (gibbs (fun σ => β * hamiltonian l r J 0 σ))
+        (fun σ => magnetisation σ ^ 2)) 0 := by
+  let X := fun (h : ℝ) σ => β * hamiltonian l r J h σ
+  have hd (σ : V → Bool) : HasDerivAt (fun u => X u σ) (-(β * magnetisation σ)) 0 := by
+    unfold X hamiltonian
+    exact (((hasDerivAt_const (0 : ℝ) _).sub
+      ((hasDerivAt_id' (0 : ℝ)).mul_const (magnetisation σ))).const_mul β).congr_deriv (by ring)
+  refine (hasDerivAt_mean (X := X) (B := fun σ => β * magnetisation σ)
+    hd magnetisation).congr_deriv ?_
+  rw [covariance_mul]
+  simp only [covariance, X, mean_zero_field, zero_mul, sub_zero, sq]
 
 /-- A bond weight with half of each endpoint's field energy. -/
 def transfer (β J h : ℝ) : Matrix Bool Bool ℝ :=

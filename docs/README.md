@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-228 theorems and 87 definitions (with structures and instances) in
-22 files.
+256 theorems and 94 definitions (with structures and instances) in
+25 files.
 
 **How to find something**
 
@@ -38,6 +38,7 @@ they are out of date.
 - [Entropy production and fluctuation relations on finite spaces](PhyslibStatisticalMechanics/Dynamics/Fluctuation.md): `PhyslibStatisticalMechanics.Dynamics.Fluctuation`, 15 theorems, 4 definitions
 - [Local updates on a finite lattice](PhyslibStatisticalMechanics/Dynamics/LocalUpdates.md): `PhyslibStatisticalMechanics.Dynamics.LocalUpdates`, 13 theorems, 5 definitions
 - [Finite Markov chains and relaxation to Gibbs equilibrium](PhyslibStatisticalMechanics/Dynamics/Markov.md): `PhyslibStatisticalMechanics.Dynamics.Markov`, 11 theorems, 7 definitions
+- [Fluctuations of a sample mean](PhyslibStatisticalMechanics/Dynamics/Sampling.md): `PhyslibStatisticalMechanics.Dynamics.Sampling`, 3 theorems, 1 definition
 
 `Ensembles/`
 
@@ -47,16 +48,18 @@ they are out of date.
 - [Local equivalence of ensembles for two-level sites](PhyslibStatisticalMechanics/Ensembles/Equivalence.md): `PhyslibStatisticalMechanics.Ensembles.Equivalence`, 5 theorems, 2 definitions
 - [Exchanging particles with a reservoir](PhyslibStatisticalMechanics/Ensembles/GrandCanonical.md): `PhyslibStatisticalMechanics.Ensembles.GrandCanonical`, 9 theorems, 5 definitions
 - [Classical monatomic ideal gas](PhyslibStatisticalMechanics/Ensembles/IdealGas.md): `PhyslibStatisticalMechanics.Ensembles.IdealGas`, 7 theorems, 5 definitions
-- [The Ising model on a finite set of bonds and the periodic chain](PhyslibStatisticalMechanics/Ensembles/Ising.md): `PhyslibStatisticalMechanics.Ensembles.Ising`, 11 theorems, 7 definitions
+- [The Ising model on a finite set of bonds and the periodic chain](PhyslibStatisticalMechanics/Ensembles/Ising.md): `PhyslibStatisticalMechanics.Ensembles.Ising`, 13 theorems, 7 definitions
 - [An interacting lattice gas and particle–hole symmetry](PhyslibStatisticalMechanics/Ensembles/LatticeGas.md): `PhyslibStatisticalMechanics.Ensembles.LatticeGas`, 12 theorems, 5 definitions
 - [Gibbs weights have the largest entropy](PhyslibStatisticalMechanics/Ensembles/MaximumEntropy.md): `PhyslibStatisticalMechanics.Ensembles.MaximumEntropy`, 14 theorems, 4 definitions
 - [Maxwell speeds and translational equipartition](PhyslibStatisticalMechanics/Ensembles/Maxwell.md): `PhyslibStatisticalMechanics.Ensembles.Maxwell`, 9 theorems, 2 definitions
 - [One quantum oscillator and Planck's law](PhyslibStatisticalMechanics/Ensembles/Photon.md): `PhyslibStatisticalMechanics.Ensembles.Photon`, 11 theorems, 1 definition
+- [One orbital in a particle reservoir](PhyslibStatisticalMechanics/Ensembles/QuantumModes.md): `PhyslibStatisticalMechanics.Ensembles.QuantumModes`, 15 theorems, 4 definitions
 - [The canonical distribution from a growing oscillator reservoir](PhyslibStatisticalMechanics/Ensembles/Reservoir.md): `PhyslibStatisticalMechanics.Ensembles.Reservoir`, 9 theorems, 5 definitions
 - [Equilibrium fluctuations and response to a field](PhyslibStatisticalMechanics/Ensembles/Response.md): `PhyslibStatisticalMechanics.Ensembles.Response`, 15 theorems, 4 definitions
 
 `Thermodynamics/`
 
+- [Parametrising the van der Waals coexistence curve](PhyslibStatisticalMechanics/Thermodynamics/Coexistence.md): `PhyslibStatisticalMechanics.Thermodynamics.Coexistence`, 8 theorems, 2 definitions
 - [Temperature and equilibrium of two Einstein solids](PhyslibStatisticalMechanics/Thermodynamics/Contact.md): `PhyslibStatisticalMechanics.Thermodynamics.Contact`, 14 theorems, 2 definitions
 - [In contact with a heat bath the free energy is lowest in equilibrium](PhyslibStatisticalMechanics/Thermodynamics/FreeEnergy.md): `PhyslibStatisticalMechanics.Thermodynamics.FreeEnergy`, 3 theorems, 1 definition
 - [Thermodynamic potentials and Maxwell relations](PhyslibStatisticalMechanics/Thermodynamics/Potentials.md): `PhyslibStatisticalMechanics.Thermodynamics.Potentials`, 8 theorems, 6 definitions

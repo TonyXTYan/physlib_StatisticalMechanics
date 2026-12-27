@@ -208,4 +208,49 @@ example :
   exact otto (r := 2) (Th := 3) (Tc := 1) E ⟨true, false, by simp [E]⟩
     (by norm_num) (by norm_num) (by norm_num)
 
+-- At cost log 2 the Bose variance is two and the Fermi mean is a third.
+open QuantumModes
+
+example : HasSum (fun n : ℕ => boseLaw (log 2) n * (n - bose (log 2)) ^ 2) 2 := by
+  have h := bose_variance (log_pos (show (1 : ℝ) < 2 by norm_num))
+  norm_num [bose, exp_log] at h ⊢
+  exact h
+
+example : HasSum (fun b : Bool => fermiLaw (log 2) b * b.toNat) (1 / 3 : ℝ) := by
+  have h := fermi_mean (log 2)
+  norm_num [fermi, exp_log] at h
+  exact h
+
+-- Choose a = 27 and b = 1 so that the critical temperature is eight.
+example : ∃ p l g, 0 < p ∧ VanDerWaals.Coexist 27 1 7 p l g := by
+  rw [VanDerWaals.coexistence_iff_subcritical (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+example : ¬ ∃ p l g, 0 < p ∧ VanDerWaals.Coexist 27 1 8 p l g := by
+  rw [VanDerWaals.coexistence_iff_subcritical (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+-- A ferromagnetic triangle at zero field has zero equilibrium mean spin.
+example : mean (gibbs (fun σ => 1 * Ising.hamiltonian id (finRotate 3) 2 0 σ))
+    Ising.magnetisation = 0 :=
+  Ising.mean_zero_field id (finRotate 3) 1 2
+
+-- A fair spin recorded four times without an update. All lags have unit
+-- covariance, so averaging leaves the variance at one.
+example :
+    let q := fun _ : Bool => (1 : ℝ)/2
+    let X := fun _ : ℕ => Ising.spin
+    variance q (Sampling.average X 4) = 1 := by
+  intro q X
+  have law : IsProb q := by
+    constructor
+    · intro b
+      norm_num [q]
+    · convert hasSum_fintype q using 1
+      norm_num [q, Fintype.sum_bool]
+  rw [Sampling.variance_average law X (fun _ => 1) (by decide) (by
+    intro i j _ _
+    norm_num [covariance, mean, q, X, Ising.spin, Fintype.sum_bool])]
+  norm_num [Finset.sum_range_succ]
+
 end

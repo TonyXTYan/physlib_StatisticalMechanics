@@ -119,6 +119,44 @@ theorem PhyslibStatisticalMechanics.Ising.partitionSum_neg_field.{u_1, u_2} {V :
       β * PhyslibStatisticalMechanics.Ising.hamiltonian l r J h σ
 ```
 
+### `PhyslibStatisticalMechanics.Ising.mean_zero_field`
+
+The finite-volume Gibbs mean of total magnetisation vanishes at zero
+field, even if a short simulation stays in one phase.
+
+```lean
+theorem PhyslibStatisticalMechanics.Ising.mean_zero_field.{u_1, u_2} {V : Type u_1} {E : Type u_2}
+  [Fintype V] [Fintype E] [DecidableEq V] (l r : E → V) (β J : ℝ) :
+  PhyslibStatisticalMechanics.FiniteGibbs.mean
+      (PhyslibStatisticalMechanics.gibbs fun σ =>
+        β * PhyslibStatisticalMechanics.Ising.hamiltonian l r J 0 σ)
+      PhyslibStatisticalMechanics.Ising.magnetisation =
+    0
+```
+
+### `PhyslibStatisticalMechanics.Ising.susceptibility_zero_field`
+
+Exact zero-field susceptibility of a finite spin system. The derivative
+of the mean total magnetisation equals β times its second moment. Divide by
+the site count for the response per spin. No infinite-volume limit is taken.
+
+```lean
+theorem PhyslibStatisticalMechanics.Ising.susceptibility_zero_field.{u_1, u_2} {V : Type u_1} {E : Type u_2}
+  [Fintype V] [Fintype E] [DecidableEq V] (l r : E → V) (β J : ℝ) :
+  HasDerivAt
+    (fun h =>
+      PhyslibStatisticalMechanics.FiniteGibbs.mean
+        (PhyslibStatisticalMechanics.gibbs fun σ =>
+          β * PhyslibStatisticalMechanics.Ising.hamiltonian l r J h σ)
+        PhyslibStatisticalMechanics.Ising.magnetisation)
+    (β *
+      PhyslibStatisticalMechanics.FiniteGibbs.mean
+        (PhyslibStatisticalMechanics.gibbs fun σ =>
+          β * PhyslibStatisticalMechanics.Ising.hamiltonian l r J 0 σ)
+        fun σ => PhyslibStatisticalMechanics.Ising.magnetisation σ ^ 2)
+    0
+```
+
 ### `PhyslibStatisticalMechanics.Ising.transfer`
 
 A bond weight with half of each endpoint's field energy.
