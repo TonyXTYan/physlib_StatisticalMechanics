@@ -6,8 +6,9 @@ Physlib models one mode of ordinary frequency ν by a quantised oscillator.
 Its states are occupation numbers n = 0, 1, …, counted once each. The energy
 is measured from the vacuum, with spacing hν = ℏω for angular frequency ω = 2πν.
 
-We use Physlib's two convergent series to discharge the summability conditions
-in the free energy principle. The relation to spectral radiance uses Physlib's
+Physlib's two convergent series give normalisation and finite mean energy.
+Identifying the oscillator with the zero-ground-energy ladder lets us apply
+the free energy principle for that ladder. The relation to spectral radiance uses Physlib's
 existing blackbody formula. No density of modes or continuum limit is derived here.
 
 ### `PhyslibStatisticalMechanics.PhotonMode.gap`
@@ -33,9 +34,18 @@ theorem PhyslibStatisticalMechanics.PhotonMode.gap_eq_hbar_mul (ν : Frequency) 
   PhyslibStatisticalMechanics.PhotonMode.gap ν = ↑Constants.ℏ * (2 * Real.pi * ↑ν.val)
 ```
 
+### `PhyslibStatisticalMechanics.PhotonMode.oscillator_eq_mode`
+
+Physlib's quantised oscillator is the ladder with its vacuum energy subtracted.
+
+```lean
+theorem PhyslibStatisticalMechanics.PhotonMode.oscillator_eq_mode (ε : ℝ) :
+  BlackBody.quantizedOscillator ε = PhyslibStatisticalMechanics.Photon.mode 0 ε
+```
+
 ### `PhyslibStatisticalMechanics.PhotonMode.discrete`
 
-Each occupation number has unit weight, with zero vacuum energy.
+Occupation numbers carry counting measure, with no continuous degrees of freedom.
 
 ```lean
 theorem PhyslibStatisticalMechanics.PhotonMode.discrete (ν : Frequency) :

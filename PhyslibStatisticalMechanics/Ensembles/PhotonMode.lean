@@ -3,7 +3,7 @@ Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import PhyslibAlpha.QuantumMechanics.Blackbody.RayleighJeans
-import PhyslibStatisticalMechanics.Thermodynamics.FreeEnergy
+import PhyslibStatisticalMechanics.Ensembles.Photon
 
 /-!
 # A single radiation mode in the discrete Gibbs ensemble
@@ -12,8 +12,9 @@ Physlib models one mode of ordinary frequency ν by a quantised oscillator.
 Its states are occupation numbers n = 0, 1, …, counted once each. The energy
 is measured from the vacuum, with spacing hν = ℏω for angular frequency ω = 2πν.
 
-We use Physlib's two convergent series to discharge the summability conditions
-in the free energy principle. The relation to spectral radiance uses Physlib's
+Physlib's two convergent series give normalisation and finite mean energy.
+Identifying the oscillator with the zero-ground-energy ladder lets us apply
+the free energy principle for that ladder. The relation to spectral radiance uses Physlib's
 existing blackbody formula. No density of modes or continuum limit is derived here.
 -/
 
@@ -30,7 +31,11 @@ theorem gap_eq_hbar_mul (ν : Frequency) :
   rw [gap, h_eq_two_pi_hbar]
   ring
 
-/-- Each occupation number has unit weight, with zero vacuum energy. -/
+/-- Physlib's quantised oscillator is the ladder with its vacuum energy subtracted. -/
+theorem oscillator_eq_mode (ε : ℝ) : quantizedOscillator ε = Photon.mode 0 ε := by
+  simp [quantizedOscillator, Photon.mode]
+
+/-- Occupation numbers carry counting measure, with no continuous degrees of freedom. -/
 theorem discrete (ν : Frequency) : IsDiscrete (quantizedOscillator (gap ν)) :=
   ⟨rfl, rfl⟩
 
@@ -77,12 +82,8 @@ theorem minimum (hν : 0 < ν.val) (hT : 0 < T.val) {q : ℕ → ℝ} (hq : IsPr
     let C := quantizedOscillator (gap ν)
     let F := freeEnergy kB T C.energy
     F (C.probability kB T) ≤ F q ∧ (F q = F (C.probability kB T) ↔ q = C.probability kB T) := by
-  dsimp only
-  have hZ := (hasSum_weights kB hν hT).summable
-  have heq := (discrete ν).freeEnergy_probability hT hZ (admissible kB hν hT).2
-  refine ⟨heq.le.trans ((discrete ν).helmholtzFreeEnergy_le hT hZ hq hE), ?_⟩
-  exact ⟨fun e => (discrete ν).eq_probability_of_freeEnergy_le hT hZ hq hE (e.trans heq).le,
-    fun e => by rw [e]⟩
+  rw [oscillator_eq_mode] at hE ⊢
+  exact Photon.freeEnergy_minimum kB 0 hT (mul_pos h_pos (NNReal.coe_pos.mpr hν)) hq hE
 
 /-- Physlib's Planck radiance equals 2ν²/c² times the mean energy of the
 free energy minimiser, written as a sum over occupation numbers. -/
@@ -94,5 +95,8 @@ theorem spectralRadiance_eq_sum (B : BlackBody) (c : SpeedOfLight)
   dsimp only
   rw [← (discrete ν).meanEnergy_eq]
   exact B.spectralRadiance_eq_meanEnergy c kB hν (NNReal.coe_pos.mpr hT)
+
+example : IsProb ((quantizedOscillator (gap ⟨1⟩)).probability 1 ⟨1⟩) :=
+  (admissible 1 (ν := ⟨1⟩) (T := ⟨1⟩) zero_lt_one zero_lt_one).1
 
 end PhyslibStatisticalMechanics.PhotonMode
