@@ -385,4 +385,467 @@ example :
 
 end
 
+namespace QuantumCases
+open PhyslibStatisticalMechanics.Quantum
+
+-- Columns are the +y and −y eigenstates with a common phase.
+private def z : ℂ := ⟨1 / 2, 1 / 2⟩
+private def w : ℂ := ⟨-1 / 2, 1 / 2⟩
+private def spin : 𝐔[Fin 2] :=
+  ⟨Matrix.of (fun i j => if i = 0 then z else if j = 0 then w else -w), by
+    constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+      norm_num [z, w, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, Complex.ext_iff]⟩
+
+private theorem spinConjugate (p : Fin 2 → ℝ) :
+    ((HermitianMat.diagonal ℂ p).conj spin.val).mat =
+      !![((p 0 : ℂ) + ↑(p 1))/2, (↑(p 1) - ↑(p 0))*Complex.I/2;
+        (↑(p 0) - ↑(p 1))*Complex.I/2, ((p 0 : ℂ) + ↑(p 1))/2] := by
+  rw [HermitianMat.conj_apply_mat, HermitianMat.diagonal_mat]
+  ext i j
+  rw [Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, Matrix.conjTranspose_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> norm_num [spin, z, w, Complex.ext_iff] <;> ring
+
+private def energies : Fin 2 → ℝ := ![0, log 3]
+private def ham : HermitianMat (Fin 2) ℂ :=
+  (HermitianMat.diagonal ℂ energies).conj spin.val
+
+-- At θ = 1, H = log(3)(1 − σᵧ)/2 has a genuinely complex off-diagonal.
+example : ham.mat 0 1 = ((log 3 : ℝ) : ℂ) * Complex.I / 2 ∧
+    partition ham 1 = 4/3 := by
+  constructor
+  · rw [ham, spinConjugate]
+    simp [energies]
+  · rw [ham, partition_basis]
+    norm_num [energies, partitionSum, tsum_fintype, Fin.sum_univ_two, exp_neg,
+      exp_log (by norm_num : 0 < (3 : ℝ))]
+
+example : (gibbsState ham 1).m = !![1/2, -Complex.I/4; Complex.I/4, 1/2] ∧
+    ((gibbsState ham 1).purity : ℝ) = 5/8 := by
+  rw [ham, gibbsState_basis]
+  constructor
+  · change ((HermitianMat.diagonal ℂ (gibbs (fun i => energies i / 1))).conj spin.val).mat = _
+    rw [spinConjugate]
+    norm_num [energies, gibbs, partitionSum, tsum_fintype, Fin.sum_univ_two, exp_neg,
+      exp_log (by norm_num : 0 < (3 : ℝ))]
+    ring_nf
+    trivial
+  · rw [purity_mixture]
+    norm_num [energies, gibbs, partitionSum, tsum_fintype, Fin.sum_univ_two, exp_neg,
+      exp_log (by norm_num : 0 < (3 : ℝ))]
+
+-- Measuring this pure z state in the y basis generates ln(2) of entropy.
+example : Sᵥₙ (dephase spin (MState.pure (Ket.basis 0))) = log 2 := by
+  rw [dephase, entropy_mixture]
+  have hp : populations spin (MState.pure (Ket.basis 0)) = fun _ => 1/2 := by
+    funext i
+    change ((((MState.pure (Ket.basis 0)).M.conj (star spin.val))).mat i i).re = _
+    rw [HermitianMat.conj_apply_mat, ← Matrix.star_eq_conjTranspose, star_star]
+    fin_cases i <;>
+      norm_num [Matrix.mul_apply, Fin.sum_univ_two, MState.pure_apply, Ket.basis,
+        Ket.apply, spin, z, w]
+  rw [hp]
+  norm_num [entropy, tsum_fintype, negMulLog, Fin.sum_univ_two, log_div]
+  ring
+
+-- The pure joint state has two identical thermal marginals and is entangled.
+example : (thermofield ham 1).IsEntangled ∧
+    (MState.pure (thermofield ham 1)).traceLeft = gibbsState ham 1 ∧
+    (MState.pure (thermofield ham 1)).traceRight = gibbsState ham 1 :=
+  ⟨thermofield_entangled _ _, (thermal_marginals _ _).2, (thermal_marginals _ _).1⟩
+
+-- Equal redshifted thermal energies despite unequal local temperatures.
+-- No cyclic unitary, even an entangling one, can extract work from this product.
+example (U : 𝐔[Fin 2 × Fin 2]) :
+    let ρ := gibbsState ham 3 ⊗ᴹ gibbsState ham 2
+    QuantumBath.energy (1/2) (3/4) ham ham ρ ≤
+      QuantumBath.energy (1/2) (3/4) ham ham (ρ.uConj U) :=
+  QuantumBath.passive ham ham (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) U
+
+end QuantumCases
+
+section QuantumProcesses
+open PhyslibStatisticalMechanics.Quantum Matrix
+open scoped ComplexOrder
+
+-- A coherent input to the thermal channel is a valid density matrix.
+open Thermalisation in
+example : (state (3/4) (Complex.I / 4)).PosSemidef := by
+  norm_num [state_posSemidef_iff, Complex.normSq_apply]
+
+-- The excited population halves its distance to equilibrium. The coherence
+-- retains a fraction 1/√2.
+open Thermalisation in
+example : step (1/4) (1/2) (state (3/4) (Complex.I / 4)) =
+    state (1/2) ((√(1/2) : ℂ) * (Complex.I / 4)) := by
+  rw [update (by norm_num) (by norm_num)]
+  norm_num [population]
+
+private def hadamardDrive : unitaryGroup (Fin 2) ℂ :=
+  Quantum.TPM.flipDrive (1/2) (by norm_num)
+
+-- Jarzynski's equality for two different spectra and a nontrivial basis rotation.
+open Quantum.TPM in
+example : ∑ ij, forward hadamardDrive ![0, log 3] ij *
+    exp (-work ![0, log 3] ![0, log 2] ij) = 9/8 := by
+  rw [jarzynski]
+  norm_num [partitionSum, tsum_fintype, Fin.sum_univ_two, exp_neg,
+    exp_log (show 0 < (3 : ℝ) by norm_num), exp_log (show 0 < (2 : ℝ) by norm_num)]
+
+private def qubitEngine (a : ℝ) (ha : a ∈ Set.Ico (0 : ℝ) 1) : Quantum.Otto.Cycle where
+  hotGap := 2
+  coldGap := 1
+  hotBath := 2/log 2
+  coldBath := 1/log 3
+  retainHot := a
+  retainCold := a
+  gap_pos := by norm_num
+  gap_lt := by norm_num
+  bath_pos := by positivity
+  bath_lt := by
+    have h := log_pos (show (1 : ℝ) < 2 by norm_num)
+    have h' := log_lt_log (show (0 : ℝ) < 2 by norm_num) (show (2 : ℝ) < 3 by norm_num)
+    rw [div_lt_div_iff₀ (h.trans h') h]
+    linarith
+  hot_contact := ha
+  cold_contact := ha
+
+-- Full contact and population-preserving work strokes.
+open Quantum.Otto in
+example : let c := qubitEngine 0 (by norm_num)
+          hotHeat c = 1/6 ∧ coldHeat c = -1/12 ∧ workOut c = 1/12 := by
+  norm_num [qubitEngine, first_law, hotHeat, coldHeat, middle, Thermalisation.population,
+    start, hot, cold, QuantumModes.fermi, div_div_eq_mul_div,
+    exp_log (show 0 < (3 : ℝ) by norm_num), exp_log (show 0 < (2 : ℝ) by norm_num)]
+
+-- Each partial contact retains half the previous deviation. Periodic work
+-- falls to a third of the fully thermalised value.
+open Quantum.Otto in
+example : workOut (qubitEngine (1/2) (by norm_num)) = 1/36 := by
+  rw [work_eq]
+  norm_num [qubitEngine, fraction, hot, cold, QuantumModes.fermi, div_div_eq_mul_div,
+    exp_log (show 0 < (3 : ℝ) by norm_num), exp_log (show 0 < (2 : ℝ) by norm_num)]
+
+-- A SWAP with a thermal qubit leaves error 1/4 and strictly exceeds
+-- the Landauer lower bound for that imperfect reset.
+open Quantum.Erasure in
+example : let E := fun b : Bool => b.toNat * log 3
+          bit swap E true = 1/4 ∧ log 2 - binEntropy (1/4) < heat swap E := by
+  intro E
+  have h : bit swap E true = 1/4 := by
+    rw [swap_readout]
+    change QuantumModes.fermiLaw (log 3) true = _
+    rw [QuantumModes.fermi_probability]
+    norm_num [QuantumModes.fermi, exp_log (show 0 < (3 : ℝ) by norm_num)]
+  exact ⟨h, h ▸ landauer_strict swap E (by rw [h]; norm_num)⟩
+
+end QuantumProcesses
+
+section QubitWitnesses
+
+open PhyslibStatisticalMechanics.Quantum Matrix Real
+open scoped ComplexOrder
+
+-- A pure coherent state saturates the bound. Increasing the coherence
+-- at fixed population takes the matrix outside the Bloch ball.
+open Thermalisation in
+example : (state (1/2) (Complex.I / 2)).PosSemidef ∧
+    ¬ (state (1/2) (3*Complex.I / 5)).PosSemidef := by
+  norm_num [state_posSemidef_iff, Complex.normSq_apply]
+
+-- The forward and reverse Gibbs preparations differ. Both experiments
+-- use the same path ordering 00, 01, 10, 11 here.
+open TPM in
+example :
+    let V := flipDrive (1/2) (by norm_num)
+    let p := forward V ![0, log 3]
+    let q := backward V ![0, log 2]
+    (p (0,0), p (0,1), p (1,0), p (1,1)) = (3/8, 3/8, 1/8, 1/8) ∧
+    (q (0,0), q (0,1), q (1,0), q (1,1)) = (1/3, 1/6, 1/3, 1/6) := by
+  intro V
+  obtain ⟨a,b,c,d⟩ := two_level_paths V (log 3)
+  obtain ⟨e,f,g,h⟩ := two_level_reverse V (log 2)
+  have t : (transition V).prob 0 1 = 1/2 := flip_realised _ _
+  dsimp only
+  norm_num [a,b,c,d,e,f,g,h,t, exp_neg,
+    exp_log (show 0 < (3 : ℝ) by norm_num), exp_log (show 0 < (2 : ℝ) by norm_num)]
+
+-- A zero initial gap gives equal final populations regardless of the drive.
+open TPM in
+example (V : unitaryGroup (Fin 2) ℂ) :
+    ∑ ij, forward V (fun _ => 0) ij * work (fun _ => 0) ![0, 2] ij = 1 := by
+  have h := degenerate_initial V ![0, 2] 0 (fun w => w)
+  norm_num [Fin.sum_univ_two] at h
+  exact h
+
+end QubitWitnesses
+
+namespace CyclicDrive
+open Real Matrix PhyslibStatisticalMechanics PhyslibStatisticalMechanics.Quantum.TPM
+
+-- Cycle 0 → 1 → 2 → 0. A reverse drive cannot replay the forward transitions.
+private def cycleDrive : unitaryGroup (Fin 3) ℂ := by
+  let V : Matrix (Fin 3) (Fin 3) ℂ := !![0,0,1; 1,0,0; 0,1,0]
+  refine ⟨V, mem_unitaryGroup_iff.mpr ?_⟩
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [V, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.star_apply, Matrix.one_apply]
+
+example :
+    forward cycleDrive ![0,log 2,log 3] (0,1) = 6/11 ∧
+    backward cycleDrive ![0,log 4,log 5] (0,1) = 5/29 ∧
+    forward cycleDrive ![0,log 4,log 5] (1,0) = 0 := by
+  norm_num [forward,backward, Transition.jumpLaw, Transition.reverseLaw,
+    adjoint, transition, cycleDrive, gibbs, partitionSum, tsum_fintype, Fin.sum_univ_succ, exp_neg,
+    Matrix.star_apply, exp_log (by norm_num : (0:ℝ)<2), exp_log (by norm_num : (0:ℝ)<3),
+    exp_log (by norm_num : (0:ℝ)<4), exp_log (by norm_num : (0:ℝ)<5)]
+end CyclicDrive
+
+section ContactLimits
+
+-- With the hot contact disabled, all initial populations but the cold
+-- equilibrium fail to be periodic.
+open Quantum.Otto Quantum.Thermalisation in
+example (x : ℝ) :
+    population (1/4) (1-3/4) (population (1/3) 1 x) = x ↔ x = 1/4 := by
+  have h := (reset_orbit (a := 0) (b := 3/4) (u := 1/3) (v := 1/4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.1 x
+  norm_num [afterCold] at h ⊢
+  exact h
+
+-- Swapping a pure memory with a thermal qubit of gap log 3 consumes
+-- uncertainty in the bath. Heat to the bath is negative.
+open Quantum.Erasure in
+example : -binEntropy (1/4) ≤ -(log 3)/4 := by
+  let m : Bool → ℝ := fun b => if b then 0 else 1
+  have hm : IsProb m := by
+    refine ⟨fun b => by cases b <;> norm_num [m], ?_⟩
+    simpa [Fintype.sum_bool, m] using hasSum_fintype m
+  let E := fun b : Bool => b.toNat * log 3
+  have h := landauer_biased E swap hm
+  have g : gibbs E true = 1/4 := by
+    change QuantumModes.fermiLaw (log 3) true = _
+    rw [QuantumModes.fermi_probability]
+    norm_num [QuantumModes.fermi, exp_log (show 0 < (3 : ℝ) by norm_num)]
+  dsimp only at h
+  rw [(swap_transfer E hm).1, (swap_transfer E hm).2, Fintype.sum_bool, g] at h
+  norm_num [E, m] at h
+  linarith
+
+end ContactLimits
+
+section RelativisticRadiation
+
+-- Supported probes with the same gap report different occupations.
+-- The reversible device exchanges +3 and −2 J locally. They cancel at infinity.
+example : Tolman.excited (900*log 2) 450 = 1/5 ∧ Tolman.excited (900*log 2) 300 = 1/9 ∧
+    Tolman.clockRate 1 3*3 + Tolman.clockRate 1 8*(-2) = 0 := by
+  exact ⟨Tolman.probe_readings.1, Tolman.probe_readings.2,
+    by simpa using (Tolman.supported_pair (M := 1) zero_lt_one).2.2⟩
+
+-- Mixing reservoirs at unequal temperature with the same zero chemical potential.
+example : IsLocalMax (Klein.totalEntropy (Klein.mixing 1) (Klein.mixing 1)
+    (2/3) 1 (3 + 1*exp (-(1/3))) (2 + 1*exp (-(1/2))) (exp (-(1/3))) (exp (-(1/2)))) 0 := by
+  apply Klein.mixing_maximum (by norm_num) zero_lt_one (by norm_num) (by norm_num)
+    (exp_pos _) (exp_pos _) (by norm_num)
+  norm_num [log_exp]
+
+section
+open Klein
+
+-- Both temperature and a nonzero chemical potential vary in the ratio 3/2.
+example :
+    let S := mixing 1
+    let n := exp (2/3)
+    let m := exp (1/2)
+    let A : ℝ := 2/3
+    IsLocalMax (totalEntropy S S A 1 (3+n) (2+m) n m) 0 ∧
+      1 + 3 * log n = 3 ∧ 1 + 2 * log m = 2 := by
+  dsimp
+  refine ⟨?_, by norm_num, by norm_num⟩
+  simpa using mixing_maximum (ε:=1) (A:=2/3) (B:=1) (T:=3) (T':=2)
+    (by norm_num) zero_lt_one (by norm_num) (by norm_num) (exp_pos (2/3)) (exp_pos (1/2))
+    (by norm_num) (by norm_num [log_exp])
+
+end
+
+-- Frequency and temperature both decrease by a factor 2/3 along the ray.
+example {k h c : ℝ} (hk : 0 < k) (hh : 0 < h) (hc : 0 < c) :
+    RadiativeTransfer.AlongRay (2/3) (RadiativeTransfer.planck k h c 450)
+      (RadiativeTransfer.planck k h c 300) := by
+  rw [RadiativeTransfer.planck_iff hk hh hc (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+-- A threefold expansion dilutes number by 27 and energy by 81.
+example {k h c : ℝ} (hk : 0 < k) (hh : 0 < h) (hc : 0 < c) :
+    CosmicRadiation.number k h c 1 = CosmicRadiation.number k h c 3 / 27 ∧
+    CosmicRadiation.energy k h c 1 = CosmicRadiation.energy k h c 3 / 81 ∧
+    27 * CosmicRadiation.entropyDensity k h c 1 = CosmicRadiation.entropyDensity k h c 3 := by
+  have hs := CosmicRadiation.expansion hk hh hc (T := 3) (a := 3) (by norm_num) (by norm_num)
+  norm_num at hs
+  exact hs
+
+end RelativisticRadiation
+
+namespace MatterCases
+
+-- At k_B T = mc² the rest-frame partition integral retaining the rest energy is K₂(1).
+example :
+    (∫ u in Set.Ioi (0:ℝ), u^2 * exp (-Juttner.lorentz u)) = Juttner.besselK2 1 ∧
+    Juttner.pressure 1 = 1 ∧ Juttner.mean 1 Juttner.speed = 4 / Juttner.scaledZ 1 := by
+  refine ⟨?_, Juttner.pressure_eq_one (by norm_num), ?_⟩
+  · simpa using Juttner.unscaled_integral (z := 1) (by norm_num)
+  · norm_num [Juttner.mean_speed (z := 1) (by norm_num)]
+
+-- The classical cold and hot first moments approach 3/2 and 3 respectively.
+example : Tendsto (Juttner.scaledMoment 1) atTop (𝓝 (3/2)) ∧
+    Tendsto (Juttner.scaledMoment 1) (𝓝[>] 0) (𝓝 3) := by
+  constructor
+  · simpa [Juttner.gammaMoment] using Juttner.cold_moment 1
+  · simpa [Juttner.gammaMoment] using Juttner.hot_moment 1
+
+-- Two particles with B = 12, θ = 1 and R = 2 lie on the virial sequence.
+example : Virial.virialRadius 2 12 1 = 2 ∧ Virial.residual 2 1 12 2 = 0 ∧
+    Virial.energy 2 1 12 2 = -3 ∧
+    HasDerivAt (fun t => Virial.energy 2 t 12 (Virial.virialRadius 2 12 t)) (-3) 1 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · norm_num [Virial.virialRadius]
+  · norm_num [Virial.residual, Virial.kinetic, Virial.potential]
+  · norm_num [Virial.energy, Virial.kinetic, Virial.potential]
+  · simpa [Virial.capacity] using Virial.equilibrium_deriv
+      (n := 2) (B := 12) (θ := 1) (by norm_num) (by norm_num) (by norm_num)
+
+-- At C = 5/9 the central pressure is one third of the energy density.
+example : Stellar.central (5/9) = 1/3 ∧ Stellar.pressure (5/9) 1 = 0 ∧
+    Stellar.enclosed (5/9) 2 1 = 5/72 ∧
+    Stellar.TOVAt (Stellar.enclosed (5/9) 2) (Stellar.physicalPressure (5/9) 2)
+      (Stellar.density (5/9) 2) 1 := by
+  refine ⟨?_, (Stellar.surface_values _).2.1, ?_, ?_⟩
+  · rw [Stellar.central, Stellar.surface, show (1:ℝ) - 5/9 = (2/3)^2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+    norm_num
+  · norm_num [Stellar.enclosed, Stellar.massFraction]
+  · simpa using Stellar.interior_tov (C := 5/9) (R := 2) (x := 1/2)
+      (by norm_num) (by norm_num) (by norm_num)
+
+-- A separate cold Fermi gas with p_F = 3 and m = 4 has μ = 5 and dP/de = 3/25.
+example :
+    Stellar.ColdFermi.energy 1 4 3 + Stellar.ColdFermi.pressure 1 4 3 = 45 ∧
+    deriv (Stellar.ColdFermi.pressure 1 4) 3 / deriv (Stellar.ColdFermi.energy 1 4) 3 = 3/25 := by
+  constructor
+  · rw [Stellar.ColdFermi.enthalpy 1 3 (by norm_num), Stellar.ColdFermi.chemical,
+      show (4:ℝ)^2 + 3^2 = 5^2 by norm_num, Real.sqrt_sq (by norm_num)]
+    norm_num [Stellar.ColdFermi.number]
+  · rw [(Stellar.ColdFermi.sound_speed (A := 1) (m := 4) (p := 3)
+      (by norm_num) (by norm_num) (by norm_num)).1]
+    norm_num
+
+end MatterCases
+
+namespace PairCases
+open PhyslibStatisticalMechanics.Quantum
+
+private def asymmetric : Ket (Fin 2 × Fin 2) := Ket.basis (0, 1)
+
+-- The product |0⟩⊗|1⟩ distinguishes which subsystem is discarded.
+example : (MState.pure asymmetric).traceRight.m 0 0 = 1 ∧
+    (MState.pure asymmetric).traceLeft.m 0 0 = 0 := by
+  rw [(marginal_products _).1, (marginal_products _).2]
+  norm_num [coefficients, Matrix.mul_apply, Fin.sum_univ_two, asymmetric, Ket.basis, Ket.apply]
+
+private def weights : Fin 2 → ℝ := ![3/4, 1/4]
+private theorem weights_prob : IsProb weights where
+  nonneg i := by fin_cases i <;> norm_num [weights]
+  hasSum := by
+    have h := hasSum_fintype weights
+    norm_num [Fin.sum_univ_two, weights] at h
+    exact h
+
+-- The Schmidt amplitudes √3/2 and 1/2 give two identical thermal mixtures.
+example :
+    let ψ := pair 1 1 weights weights_prob
+    Sᵥₙ (MState.pure ψ) = 0 ∧
+    populations 1 (MState.pure ψ).traceRight = weights ∧
+    populations 1 (MState.pure ψ).traceLeft = weights ∧
+    ((MState.pure ψ).traceRight.purity : ℝ) = 5/8 := by
+  dsimp only
+  rw [Sᵥₙ_of_pure_zero, pair_traceRight, pair_traceLeft, populations_mixture, purity_mixture]
+  norm_num [Fin.sum_univ_two, weights]
+
+-- Orthogonal support gives divergent relative entropy, even for normalised states.
+example : qRelativeEnt (MState.pure (Ket.basis (0 : Fin 2)))
+    (MState.pure (Ket.basis (1 : Fin 2))) = ⊤ := by
+  rw [qRelativeEnt_eq_top_iff]
+  intro h
+  let x : EuclideanSpace ℂ (Fin 2) := !₂[1, 0]
+  have hx : x ∈ (MState.pure (Ket.basis (1 : Fin 2))).M.ker := by
+    rw [HermitianMat.mem_ker_iff_mulVec_zero]
+    change (MState.pure (Ket.basis (1 : Fin 2))).m.mulVec x = 0
+    ext i
+    fin_cases i <;>
+      norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, MState.pure_apply, Ket.basis,
+        Ket.apply, x]
+  have hy := h hx
+  rw [HermitianMat.mem_ker_iff_mulVec_zero] at hy
+  change (MState.pure (Ket.basis (0 : Fin 2))).m.mulVec x = 0 at hy
+  have he := congrFun hy 0
+  norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, MState.pure_apply, Ket.basis,
+    Ket.apply, x] at he
+
+end PairCases
+
+namespace LocalHydrostatics
+
+open Stellar Stellar.ColdFermi Real
+
+-- At r = 1 choose m(r)=1/4, N(r)=1/2 and p_F(r)=3, with rest mass 4.
+-- These affine profiles match the equations only to first order at r=1.
+private def g := Stellar.gravity 1 (1/4) (ColdFermi.pressure 1 4 3)
+private def mass (r : ℝ) := 1/4 + (r-1)*(4*π*ColdFermi.energy 1 4 3)
+private def rate (r : ℝ) := 1/2 + (r-1)*(g/2)
+private def cutoff (r : ℝ) := 3 + (r-1)*(-25*g/3)
+private theorem hmass : mass 1 = 1/4 := by simp [mass]
+private theorem hrate : rate 1 = 1/2 := by simp [rate]
+private theorem hcut : cutoff 1 = 3 := by simp [cutoff]
+private theorem hchem : chemical 4 3 = 5 := by
+  rw [chemical, show (4:ℝ)^2 + 3^2 = 5^2 by norm_num, Real.sqrt_sq (by norm_num)]
+private theorem dm : HasDerivAt mass (4*π*ColdFermi.energy 1 4 3) 1 := by
+  simpa only [one_mul] using! ((((hasDerivAt_id' (1:ℝ)).sub_const 1).mul_const
+    (4*π*ColdFermi.energy 1 4 3)).const_add (1/4))
+private theorem dn : HasDerivAt rate (g/2) 1 := by
+  simpa only [one_mul] using! ((((hasDerivAt_id' (1:ℝ)).sub_const 1).mul_const (g/2)).const_add (1/2))
+private theorem dp : HasDerivAt cutoff (-25*g/3) 1 := by
+  simpa only [one_mul] using! ((((hasDerivAt_id' (1:ℝ)).sub_const 1).mul_const (-25*g/3)).const_add 3)
+
+example :
+    TOVAt mass (fun t => ColdFermi.pressure 1 4 (cutoff t)) (ColdFermi.energy 1 4 (cutoff 1)) 1 := by
+  apply (hydrostatic_iff (M := mass) (N := rate) (p := cutoff) (r := 1)
+    (A := 1) (m := 4) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [hmass]) (by norm_num [hcut]) (by norm_num [hrate])
+    (by simpa [hcut] using dm) dp (by simpa [g, hmass,hcut,hrate,one_div,div_eq_mul_inv,mul_comm] using dn)).mpr
+  apply (dn.mul ((chemical_deriv (show (0:ℝ) < 4 by norm_num) (cutoff 1)).comp 1 dp)).congr_deriv
+  simp only [Function.comp_apply, hcut,hchem,hrate]
+  ring
+
+-- The same lapse and enclosed mass are incompatible with a constant cutoff.
+example :
+    ¬ TOVAt mass (fun _ => ColdFermi.pressure 1 4 3) (ColdFermi.energy 1 4 3) 1 := by
+  intro h
+  have bad := (hydrostatic_iff (M := mass) (N := rate) (p := fun _ => 3) (r := 1)
+    (A := 1) (m := 4) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [hmass]) (by norm_num) (by norm_num [hrate])
+    (by simpa using dm) (hasDerivAt_const _ _)
+    (by simpa [g, hmass,hrate,one_div,div_eq_mul_inv,mul_comm] using dn)).mp h
+  have eq := bad.unique (dn.mul_const (chemical 4 3))
+  rw [hchem] at eq
+  have hP := (pressure_bounds (show (0:ℝ) < 1 by norm_num) (show (0:ℝ) < 4 by norm_num)
+    (show (0:ℝ) ≤ 3 by norm_num)).1
+  have hg : 0 < g := by
+    unfold g gravity
+    norm_num
+    positivity
+  linarith
+end LocalHydrostatics
+
 end

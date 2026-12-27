@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-353 theorems and 132 definitions (with structures and instances) in
-34 files.
+599 theorems and 232 definitions (with structures and instances) in
+50 files.
 
 **How to find something**
 
@@ -35,6 +35,7 @@ they are out of date.
 
 `Dynamics/`
 
+- [A circular binary in virial balance](PhyslibStatisticalMechanics/Dynamics/BinaryOrbit.md): `PhyslibStatisticalMechanics.Dynamics.BinaryOrbit`, 1 theorem, 0 definitions
 - [Diffusion and linear mobility on a line](PhyslibStatisticalMechanics/Dynamics/Diffusion.md): `PhyslibStatisticalMechanics.Dynamics.Diffusion`, 12 theorems, 5 definitions
 - [Entropy production and fluctuation relations on finite spaces](PhyslibStatisticalMechanics/Dynamics/Fluctuation.md): `PhyslibStatisticalMechanics.Dynamics.Fluctuation`, 15 theorems, 4 definitions
 - [Fourier conduction on an insulated network](PhyslibStatisticalMechanics/Dynamics/HeatConduction.md): `PhyslibStatisticalMechanics.Dynamics.HeatConduction`, 11 theorems, 3 definitions
@@ -43,6 +44,7 @@ they are out of date.
 - [Finite Markov chains and relaxation to Gibbs equilibrium](PhyslibStatisticalMechanics/Dynamics/Markov.md): `PhyslibStatisticalMechanics.Dynamics.Markov`, 11 theorems, 7 definitions
 - [From a Markov contraction to finite Monte Carlo error](PhyslibStatisticalMechanics/Dynamics/MonteCarlo.md): `PhyslibStatisticalMechanics.Dynamics.MonteCarlo`, 14 theorems, 6 definitions
 - [Fluctuations of a sample mean](PhyslibStatisticalMechanics/Dynamics/Sampling.md): `PhyslibStatisticalMechanics.Dynamics.Sampling`, 3 theorems, 1 definition
+- [Newtonian gravity and negative heat capacity](PhyslibStatisticalMechanics/Dynamics/Virial.md): `PhyslibStatisticalMechanics.Dynamics.Virial`, 16 theorems, 13 definitions
 
 `Ensembles/`
 
@@ -64,6 +66,26 @@ they are out of date.
 - [The canonical distribution from a growing oscillator reservoir](PhyslibStatisticalMechanics/Ensembles/Reservoir.md): `PhyslibStatisticalMechanics.Ensembles.Reservoir`, 9 theorems, 5 definitions
 - [Equilibrium fluctuations and response to a field](PhyslibStatisticalMechanics/Ensembles/Response.md): `PhyslibStatisticalMechanics.Ensembles.Response`, 15 theorems, 4 definitions
 - [Einstein and Debye heat capacities](PhyslibStatisticalMechanics/Ensembles/SolidHeat.md): `PhyslibStatisticalMechanics.Ensembles.SolidHeat`, 11 theorems, 4 definitions
+
+`Quantum/`
+
+- [Von Neumann entropy and removal of coherences](PhyslibStatisticalMechanics/Quantum/Entropy.md): `PhyslibStatisticalMechanics.Quantum.Entropy`, 11 theorems, 3 definitions
+- [Landauer's bound for a driven bit and a finite thermal bath](PhyslibStatisticalMechanics/Quantum/Erasure.md): `PhyslibStatisticalMechanics.Quantum.Erasure`, 21 theorems, 8 definitions
+- [Quantum Gibbs states and the free energy minimum](PhyslibStatisticalMechanics/Quantum/Gibbs.md): `PhyslibStatisticalMechanics.Quantum.Gibbs`, 17 theorems, 4 definitions
+- [The qubit Otto cycle with incomplete thermal contacts](PhyslibStatisticalMechanics/Quantum/Otto.md): `PhyslibStatisticalMechanics.Quantum.Otto`, 18 theorems, 11 definitions
+- [Pure pairs with two thermal marginals](PhyslibStatisticalMechanics/Quantum/Purification.md): `PhyslibStatisticalMechanics.Quantum.Purification`, 9 theorems, 4 definitions
+- [A qubit in contact with a heat bath](PhyslibStatisticalMechanics/Quantum/Thermalisation.md): `PhyslibStatisticalMechanics.Quantum.Thermalisation`, 16 theorems, 5 definitions
+- [Work from two projective energy measurements](PhyslibStatisticalMechanics/Quantum/Work.md): `PhyslibStatisticalMechanics.Quantum.Work`, 24 theorems, 6 definitions
+
+`Relativistic/`
+
+- [Expansion of a collisionless blackbody](PhyslibStatisticalMechanics/Relativistic/Cosmology.md): `PhyslibStatisticalMechanics.Relativistic.Cosmology`, 11 theorems, 5 definitions
+- [Tolman–Ehrenfest equilibrium and quantum thermometers](PhyslibStatisticalMechanics/Relativistic/Equilibrium.md): `PhyslibStatisticalMechanics.Relativistic.Equilibrium`, 14 theorems, 3 definitions
+- [Maxwell–Jüttner gas in its rest frame](PhyslibStatisticalMechanics/Relativistic/Juttner.md): `PhyslibStatisticalMechanics.Relativistic.Juttner`, 33 theorems, 15 definitions
+- [Diffusive equilibrium in a static gravitational field](PhyslibStatisticalMechanics/Relativistic/Klein.md): `PhyslibStatisticalMechanics.Relativistic.Klein`, 10 theorems, 3 definitions
+- [Work from a pair of quantum systems at gravitational equilibrium](PhyslibStatisticalMechanics/Relativistic/QuantumBath.md): `PhyslibStatisticalMechanics.Relativistic.QuantumBath`, 4 theorems, 1 definition
+- [Collisionless transfer of radiation](PhyslibStatisticalMechanics/Relativistic/RadiativeTransfer.md): `PhyslibStatisticalMechanics.Relativistic.RadiativeTransfer`, 13 theorems, 3 definitions
+- [Hydrostatic equilibrium in general relativity](PhyslibStatisticalMechanics/Relativistic/Stellar.md): `PhyslibStatisticalMechanics.Relativistic.Stellar`, 28 theorems, 16 definitions
 
 `Thermodynamics/`
 

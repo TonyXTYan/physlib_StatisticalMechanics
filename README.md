@@ -1,7 +1,7 @@
 # physlib_StatisticalMechanics
 
 Lean 4 proofs of statistical mechanics and thermodynamics, from counting microstates to
-thermal equilibrium, transport, fluctuations and irreversible processes.
+thermal equilibrium, transport, fluctuations, quantum states and gravitating matter.
 
 **Read the proofs** in the [plain-text reference](docs/README.md), including every statement
 and its hypotheses. The [worked examples](scripts/CheckExamples.lean) include a two-level
@@ -132,6 +132,45 @@ For a fresh independent draw at every step, δ = 1 recovers Var(f)/n. For a slow
 mixing chain the bound can be much larger. The contraction and population variance
 are inputs to the error bound. Estimates of either from a single run carry their
 own uncertainty.
+
+## Quantum statistical mechanics
+
+The quantum results use Physlib's finite-dimensional complex density operators,
+Hermitian matrices and partial traces. Entropy is measured in nats. In the
+thermal state, θ = k_B T is positive and Z = Tr exp(−H/θ). Some algebraic
+identities hold for arbitrary real θ. Substituting zero into Lean's total
+division does not give the zero-temperature limit.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Quantum Gibbs state.** The normalised exponential uniquely minimises free energy. For any trial state the excess free energy is θ times its quantum relative entropy to the Gibbs state. | `partition_eq_trace`, `gibbsState_eq_exp`, `freeEnergy_eq_relative`, `freeEnergy_minimum`, `freeEnergy_eq_iff`, `gibbs_shift` (`Quantum/Gibbs`) | Nonempty finite spectrum and θ > 0. The Hamiltonian can be degenerate. The trial state can be singular and need not commute with H. |
+| **Dephasing.** A change of basis preserves von Neumann entropy. Discarding the outcome of an energy measurement preserves expected energy and can only raise entropy. Equality characterises the states left unchanged. | `entropy_uConj`, `mean_dephase`, `entropy_le_dephase`, `entropy_dephase_eq_iff` (`Quantum/Entropy`) | A complete orthonormal basis resolves individual vectors, even inside a degenerate eigenspace. The energy claim uses an eigenbasis. |
+| **Thermal entanglement.** Any pure pair has marginals of equal purity and entropy. The pure thermofield pair has mutual information twice the entropy of one copy. | `marginal_charpoly`, `marginal_invariants`, `pair_traceRight`, `pair_traceLeft`, `thermal_marginals`, `thermofield_entangled`, `thermofield_information` (`Quantum/Purification`) | The marginal identities allow unequal dimensions. The thermal construction uses two copies with the same spectrum and positive θ. Entanglement needs at least two levels. |
+| **Qubit relaxation.** A Kraus channel preserves trace and positivity. Its population deviation is multiplied by λ, its off-diagonal entries by √λ. The iterates converge to the thermal state for λ < 1. | `Thermalisation.state_posSemidef_iff`, `Thermalisation.channel`, `Thermalisation.update`, `Thermalisation.iterate`, `Thermalisation.relaxes`, `Thermalisation.no_contact` (`Quantum/Thermalisation`) | Generalised amplitude damping with fixed excited-state target and 0 ≤ λ ≤ 1. For positive gap and finite positive temperature the Gibbs target lies strictly between 0 and 1/2. At λ = 1 every input is stationary. |
+| **Quantum work.** Born probabilities for two energy measurements give Crooks' relation, Jarzynski's equality and a lower bound on mean work done on the system. | `TPM.diagonal_after`, `TPM.log_ratio`, `TPM.crooks`, `TPM.jarzynski`, `TPM.work_bound`, `TPM.two_level_paths`, `TPM.flip_realised` (`Quantum/Work`) | Finite unitary drive, initial Gibbs law, reverse started in the final Gibbs law with the adjoint drive. Positive common β. The log ratio only uses paths in the common support. Degenerate energies are measured in a chosen resolving basis. |
+| **Otto cycle with partial thermal contact.** The periodic state, cycle heat and work, engine condition and efficiency follow from the two channels. | `Otto.periodic_iff`, `Otto.tends_periodic`, `Otto.first_law`, `Otto.efficiency`, `Otto.reset_orbit`, `Otto.reset_entropy` (`Quantum/Otto`) | Fixed energy basis and population-preserving work strokes. Positive ordered gaps and temperatures, both contacts active for the full cycle theorem. The population and entropy results allow one inactive contact. Work out is positive. |
+| **Landauer erasure.** Heat to the bath bounds the loss of memory readout entropy multiplied by θ. With full initial support exact erasure is impossible. An unbiased bit incurs a strict excess for any biased final readout. | `Erasure.landauer_heat`, `Erasure.marginal_pos`, `Erasure.landauer_strict`, `Erasure.swap_transfer` (`Quantum/Erasure`) | A diagonal degenerate memory initially independent of a finite positive-temperature Gibbs bath. Joint unitary drive with unchanged endpoint bath Hamiltonian. No side information. |
+
+## Relativistic equilibrium and gravitating matter
+
+A pair of supported thermometers can disagree at equilibrium. At Schwarzschild
+radii 3M and 8M the clock rates are 1/√3 and √3/2 in units G = c = 1. Local
+temperatures 450 K and 300 K therefore give the same temperature at infinity.
+For a gap of 900 k_B log(2) kelvin, the excited populations are 1/5 and 1/9.
+A reversible device absorbs 3 J locally and rejects 2 J locally. After
+redshift the two contributions cancel exactly.
+
+| Result | Lean | Conditions |
+|---|---|---|
+| **Maxwell–Jüttner gas.** The unshifted radial integral is K₂(z)/z. Momentum flux gives P = n k_B T. The heat capacity per particle tends to 3 k_B/2 in the cold limit and 3 k_B in the hot limit. | `unscaled_integral`, `Juttner.pressure_eq_one`, `Juttner.mean_speed`, `capacity_eq_fluctuation`, `cold_capacity`, `hot_capacity` (`Relativistic/Juttner`) | Classical massive gas, isotropic in its rest frame, measure d³p, z = mc²/(k_B T) > 0. K₂ uses its hyperbolic integral representation. |
+| **Tolman–Ehrenfest equilibrium.** Entropy is maximal exactly when N T agrees at the two reservoirs. Cyclic work at the reference clock is non-positive. | `Tolman.equilibrium_iff`, `Tolman.work_nonpos`, `supported_pair`, `probe_readings` (`Relativistic/Equilibrium`) | Positive static clock rates N, conserved redshifted energy and positive local temperatures. Strict concavity for sufficiency, a local entropy bound and a cyclic first law for work. |
+| **Quantum work in a static field.** Joint operations on two local Gibbs states cannot deliver positive work at common redshifted temperature if the initial state is a product. With correlations the work is bounded by the decrease of mutual information times the redshifted thermal energy. | `gibbs_redshift`, `QuantumBath.decomposition`, `work_le_information`, `QuantumBath.passive` (`Relativistic/QuantumBath`) | Finite systems with thermal marginals, positive fixed clock rates, a joint unitary and additive redshifted energy at both endpoints. |
+| **Klein equilibrium.** Energy and particle exchange impose common N T and N μ. Local grand canonical probabilities agree with those using redshifted energies. | `tolman_klein`, `Klein.equilibrium_iff`, `Klein.grand_probability`, `Klein.mixing_maximum` (`Relativistic/Klein`) | One conserved neutral species, μ including rest energy. Continuous transfer variables with an interior extremum and the specified entropy differential. Concavity for sufficiency. Normalised probabilities need a nonempty state space, a finite partition sum and positive thermal energy. |
+| **Radiation along a ray.** A frequency ratio g maps T to gT and integrated radiance to g⁴ times its emitted value. Both spectral coordinates give the same integral. | `RadiativeTransfer.planck_iff`, `bolometric`, `wavelength_transfer`, `integral_per_micrometre` (`Relativistic/RadiativeTransfer`) | Positive achromatic g and invariant Iν/ν³ along the ray. No change of apparent solid angle is included. |
+| **Expanding blackbody.** Planck occupations determine the temperature law. Photon number and entropy in a comoving volume are conserved and the energy density scales as a⁻⁴. | `CosmicRadiation.flrw_iff`, `free_stream`, `number_eq`, `entropy_eq`, `CosmicRadiation.euler`, `CosmicRadiation.expansion` (`Relativistic/Cosmology`) | Collisionless propagation with inverse-scale-factor redshift. Two polarisations and independent continuum modes at zero chemical potential. |
+| **Virial balance.** Newtonian attraction gives the gravitational virial and a boundary term in a time average. An isolated homologous sequence has negative heat capacity. | `forceVirial_eq`, `average_balance`, `limiting_balance`, `negative_heat_capacity`, `hotter_smaller` (`Dynamics/Virial`) | Collision-free trajectories with gravitational pair forces, bounded scalar virial and convergent averages for the long-time relation. Three classical translational degrees of freedom, fixed particle count and U = −B/R with B fixed for the thermal sequence. |
+| **Circular binary.** Two unit masses on opposite circular orbits satisfy the Newtonian virial assumptions for all time, with K = 1 and U = −2. | `BinaryOrbit.exists_circular_binary` (`Dynamics/BinaryOrbit`) | Plane, no external forces, G = 4 and unit orbital radius and speed. This is a mechanical example. The thermal gas closure is separate. |
+| **Stellar equilibrium.** The Schwarzschild interior solves both stellar structure equations. A cold Fermi gas obeys e + P = nμ and its pressure equation is equivalent to d(Nμ)/dr = 0 in the interior. | `regular_centre`, `interior_tov`, `interior_clock_deriv`, `central_limit`, `weak_field`, `ColdFermi.enthalpy`, `ColdFermi.sound_speed`, `ColdFermi.hydrostatic_iff` (`Relativistic/Stellar`) | Static spherical perfect fluid in G = c = 1 units. The exact interior assumes uniform energy density and 0 < 2M/R < 8/9. The separate gas assumes positive mass, isotropic occupied momenta and zero temperature. Hydrostatic equivalence uses positive interior density and lapse, differentiable Fermi momentum, and the mass and lapse equations. No dynamical stability assumption or conclusion. |
 
 ## Use it in your project
 
