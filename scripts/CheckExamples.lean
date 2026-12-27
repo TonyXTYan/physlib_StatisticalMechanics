@@ -253,4 +253,136 @@ example :
     norm_num [covariance, mean, q, X, Ising.spin, Fintype.sum_bool])]
   norm_num [Finset.sum_range_succ]
 
+-- Two thermal cells at temperatures three and one, unit conductance.
+example : HeatConduction.production (fun _ _ : Bool => 1)
+    (fun i => if i then 3 else 1) = 4/3 := by
+  rw [HeatConduction.production_eq (fun _ _ => rfl) (by intro i; cases i <;> norm_num)]
+  norm_num [Fintype.sum_bool]
+
+-- Twenty unbiased steps of length three at half a time unit each.
+example : Diffusion.walk (1/2) 3 (fun y => (y-7)^2) 20 7 = 180 := by
+  rw [Diffusion.mean_square_displacement 3 (show (0 : ℝ) < 1/2 by norm_num)]
+  norm_num [Diffusion.coefficient]
+
+example : HasDerivAt (Diffusion.velocity 3 (1/2) 6) (3/2) 0 := by
+  convert Diffusion.einstein 3 (show (0 : ℝ) < 1/2 by norm_num)
+    (show (0 : ℝ) < 6 by norm_num) using 1
+  norm_num [Diffusion.coefficient]
+
+-- Mean distance between collisions for a three-dimensional gas with
+-- number density two and cross section one half.
+example : KineticTheory.meanSpeed 3 1 /
+    KineticTheory.rate 2 (1/2) (KineticTheory.meanSpeed 3 (1/2)) = 1/√2 := by
+  rw [KineticTheory.moving_path (by decide) (by norm_num) (by norm_num) (by norm_num)]
+  ring
+
+-- At half the Weiss temperature three solutions appear, two polarised.
+example : ∃ a ∈ Set.Ioo (0 : ℝ) 1,
+    ∀ m, Magnetism.weiss 2 m = m ↔ m = -a ∨ m = 0 ∨ m = a :=
+  Magnetism.ordered (by norm_num)
+
+-- Above criticality a reduced coupling of 1/2 doubles the response.
+example : ∃ f : ℝ → ℝ, f 0 = 0 ∧ (∀ᶠ h in 𝓝 0, f h = tanh (h + 1/2 * f h)) ∧
+    HasDerivAt f 2 0 := by
+  simpa only [show (1:ℝ) / (1-1/2) = 2 by norm_num] using
+    Magnetism.curie_weiss (k := 1/2) (by norm_num)
+
+-- Units chosen so that the density coefficient and the number density
+-- are one. The Fermi energy is one and pressure is two fifths.
+example : -deriv (fun v => 3/5 * 1 * FermiGas.fermiEnergy 1 (1/v)) 1 = 2/5 := by
+  rw [FermiGas.degeneracy_pressure (by norm_num) (by norm_num) (by norm_num)]
+  norm_num [FermiGas.fermiEnergy]
+
+-- The same gas at fixed chemical potential one approaches energy density 3/5.
+example : Tendsto (fun β : ℝ => ∫ E in Set.Ioi (0:ℝ),
+    E * FermiGas.density 1 E * QuantumModes.fermi (β * (E - 1))) atTop (𝓝 (3/5)) := by
+  simpa [FermiGas.count] using FermiGas.energy_limit 1 zero_lt_one
+
+-- In units k = h = c = 1 the exitance at T = 2 is 32π⁵/15.
+example :
+    (∫ μ : ℝ in (0 : ℝ)..1, 1 * μ / 2) *
+      (∫ ν in Set.Ioi 0, Radiation.spectrum 1 1 1 2 ν) = 32*π^5/15 := by
+  rw [Radiation.stefan_boltzmann zero_lt_one zero_lt_one zero_lt_one (by norm_num)]
+  ring
+
+-- The heat capacity in units of k_B at unit temperature for a gap k_B log 2.
+example : HasDerivAt (fun t => log 2 * QuantumModes.bose (log 2/t)) (2 * (log 2)^2) 1 := by
+  refine (SolidHeat.capacity_derivative (log_pos (by norm_num : (1 : ℝ) < 2)) zero_lt_one).congr_deriv ?_
+  norm_num [SolidHeat.modeCapacity, exp_log]
+  ring
+
+-- Unit Debye temperature gives this coefficient of T³ per atom in k_B units.
+example : Tendsto (fun t => SolidHeat.debye 1 t / t^3) (𝓝[>] 0) (𝓝 (12*π^4/5)) := by
+  simpa using SolidHeat.debye_low zero_lt_one
+
+-- Isomerisation A ⇌ B with equal standard potentials. Starting at
+-- equal concentrations, any feasible nonzero transfer raises the Helmholtz free energy.
+example :
+    let ν : Bool → ℤ := fun i => if i then 1 else -1
+    let a : Bool → ℝ := fun _ => 1
+    let u : Bool → ℝ := fun _ => 0
+    ∀ ξ : ℝ, -1 < ξ → ξ < 1 → ξ ≠ 0 →
+      Chemical.free 1 1 u a < Chemical.free 1 1 u (Chemical.advance ν a ξ) := by
+  intro ν a u ξ hlo hhi hn
+  apply Chemical.strict_minimum ν u zero_lt_one zero_lt_one (fun _ => zero_lt_one)
+  · simp [Chemical.quotient, Chemical.equilibriumConstant, Chemical.change, u]
+  · intro i
+    cases i <;> simp [Chemical.advance, ν] <;> linarith
+  · intro he
+    apply hn
+    simpa [Chemical.advance, a, ν, eq_comm] using congrFun he true
+
+-- Doubling temperature from one to two when ΔH/R = 2 adds one to log K.
+example (s : ℝ) :
+    log (Chemical.equilibriumConstant 1 2 (2 - 2*s) /
+      Chemical.equilibriumConstant 1 1 (2 - 1*s)) = 1 := by
+  rw [Chemical.ratio_law (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+section
+open MonteCarlo
+
+private def fairSpin : Bool → ℝ := fun _ => 1/2
+
+private theorem fair_mass : IsProb fairSpin := by
+  constructor
+  · intro i
+    norm_num [fairSpin]
+  · convert hasSum_fintype fairSpin using 1
+    norm_num [fairSpin, Fintype.sum_bool]
+
+-- A stationary chain that redraws a fair spin at every step. For two
+-- readings the error bound at threshold one is exactly one half.
+example :
+    let Y : ℕ → Bool × Bool → Bool := fun i s => if i = 0 then s.1 else s.2
+    (∑ ω, if 1 ≤ |Sampling.average (fun i => Ising.spin ∘ Y i) 2 ω|
+            then (1 : ℝ)/4 else 0) ≤ 1/2 := by
+  intro Y
+  let K : Transition Bool := ⟨fun _ => fairSpin, fun _ => fair_mass⟩
+  let q : Bool × Bool → ℝ := fun _ => 1/4
+  have hq : IsProb q := by
+    constructor
+    · intro i
+      norm_num [q]
+    · convert hasSum_fintype q using 1
+      norm_num [q, Fintype.sum_prod_type, Fintype.sum_bool]
+  have hs : K.step fairSpin = fairSpin := by
+    funext i
+    norm_num [K, fairSpin, Transition.step, Fintype.sum_bool]
+  have hf : mean fairSpin Ising.spin = 0 := by
+    norm_num [fairSpin, Ising.spin, mean, Fintype.sum_bool]
+  have law : StationaryPairs K fairSpin q Y 2 := by
+    intro i j hij hj g
+    have h : (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 1) := by omega
+    rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;>
+      simp only [forecast_block] <;>
+      norm_num [mean, Fintype.sum_prod_type, Fintype.sum_bool,
+        forecast, q, fairSpin, K, Y] <;> ring
+  have b := stationary_error fair_mass hs zero_lt_one le_rfl
+    (fun i j => (one_mul _).le) hf hq (by decide) law zero_lt_one
+  norm_num [moment, Fintype.sum_bool, fairSpin, Ising.spin, q] at b
+  exact b
+
+end
+
 end
