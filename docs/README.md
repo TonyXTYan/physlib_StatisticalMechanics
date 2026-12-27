@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-599 theorems and 232 definitions (with structures and instances) in
-50 files.
+907 theorems and 383 definitions (with structures and instances) in
+67 files.
 
 **How to find something**
 
@@ -67,11 +67,24 @@ they are out of date.
 - [Equilibrium fluctuations and response to a field](PhyslibStatisticalMechanics/Ensembles/Response.md): `PhyslibStatisticalMechanics.Ensembles.Response`, 15 theorems, 4 definitions
 - [Einstein and Debye heat capacities](PhyslibStatisticalMechanics/Ensembles/SolidHeat.md): `PhyslibStatisticalMechanics.Ensembles.SolidHeat`, 11 theorems, 4 definitions
 
+`Fields/`
+
+- [Response of a uniformly accelerated Unruh–DeWitt detector](PhyslibStatisticalMechanics/Fields/Detector.md): `PhyslibStatisticalMechanics.Fields.Detector`, 11 theorems, 3 definitions
+- [Matsubara frequencies and the free thermal resolvents](PhyslibStatisticalMechanics/Fields/Matsubara.md): `PhyslibStatisticalMechanics.Fields.Matsubara`, 17 theorems, 4 definitions
+- [The free photon gas in angular frequency](PhyslibStatisticalMechanics/Fields/PhotonGas.md): `PhyslibStatisticalMechanics.Fields.PhotonGas`, 15 theorems, 9 definitions
+- [Thermal propagators of one free mode](PhyslibStatisticalMechanics/Fields/Propagator.md): `PhyslibStatisticalMechanics.Fields.Propagator`, 19 theorems, 4 definitions
+- [Rindler clocks and the Unruh thermometer](PhyslibStatisticalMechanics/Fields/Rindler.md): `PhyslibStatisticalMechanics.Fields.Rindler`, 14 theorems, 8 definitions
+- [The Minkowski vacuum along a uniformly accelerated orbit](PhyslibStatisticalMechanics/Fields/Vacuum.md): `PhyslibStatisticalMechanics.Fields.Vacuum`, 14 theorems, 8 definitions
+
 `Quantum/`
 
+- [Detailed balance in spectra and in a two-level rate equation](PhyslibStatisticalMechanics/Quantum/DetailedBalance.md): `PhyslibStatisticalMechanics.Quantum.DetailedBalance`, 19 theorems, 9 definitions
 - [Von Neumann entropy and removal of coherences](PhyslibStatisticalMechanics/Quantum/Entropy.md): `PhyslibStatisticalMechanics.Quantum.Entropy`, 11 theorems, 3 definitions
 - [Landauer's bound for a driven bit and a finite thermal bath](PhyslibStatisticalMechanics/Quantum/Erasure.md): `PhyslibStatisticalMechanics.Quantum.Erasure`, 21 theorems, 8 definitions
+- [Quantum fluctuation–dissipation relation](PhyslibStatisticalMechanics/Quantum/FluctuationDissipation.md): `PhyslibStatisticalMechanics.Quantum.FluctuationDissipation`, 21 theorems, 7 definitions
 - [Quantum Gibbs states and the free energy minimum](PhyslibStatisticalMechanics/Quantum/Gibbs.md): `PhyslibStatisticalMechanics.Quantum.Gibbs`, 17 theorems, 4 definitions
+- [The finite Kubo–Martin–Schwinger condition](PhyslibStatisticalMechanics/Quantum/KMS.md): `PhyslibStatisticalMechanics.Quantum.KMS`, 23 theorems, 8 definitions
+- [The thermal qubit master equation](PhyslibStatisticalMechanics/Quantum/MasterEquation.md): `PhyslibStatisticalMechanics.Quantum.MasterEquation`, 19 theorems, 9 definitions
 - [The qubit Otto cycle with incomplete thermal contacts](PhyslibStatisticalMechanics/Quantum/Otto.md): `PhyslibStatisticalMechanics.Quantum.Otto`, 18 theorems, 11 definitions
 - [Pure pairs with two thermal marginals](PhyslibStatisticalMechanics/Quantum/Purification.md): `PhyslibStatisticalMechanics.Quantum.Purification`, 9 theorems, 4 definitions
 - [A qubit in contact with a heat bath](PhyslibStatisticalMechanics/Quantum/Thermalisation.md): `PhyslibStatisticalMechanics.Quantum.Thermalisation`, 16 theorems, 5 definitions
@@ -79,13 +92,20 @@ they are out of date.
 
 `Relativistic/`
 
+- [Schwarzschild entropy and the area law](PhyslibStatisticalMechanics/Relativistic/AreaLaw.md): `PhyslibStatisticalMechanics.Relativistic.AreaLaw`, 12 theorems, 4 definitions
+- [The relativistic Boltzmann H-theorem on a finite velocity set](PhyslibStatisticalMechanics/Relativistic/CollisionEntropy.md): `PhyslibStatisticalMechanics.Relativistic.CollisionEntropy`, 29 theorems, 21 definitions
 - [Expansion of a collisionless blackbody](PhyslibStatisticalMechanics/Relativistic/Cosmology.md): `PhyslibStatisticalMechanics.Relativistic.Cosmology`, 11 theorems, 5 definitions
+- [Equilibrium on the future mass shell](PhyslibStatisticalMechanics/Relativistic/Distribution.md): `PhyslibStatisticalMechanics.Relativistic.Distribution`, 19 theorems, 14 definitions
 - [Tolman–Ehrenfest equilibrium and quantum thermometers](PhyslibStatisticalMechanics/Relativistic/Equilibrium.md): `PhyslibStatisticalMechanics.Relativistic.Equilibrium`, 14 theorems, 3 definitions
+- [A quasi-static evaporation model with a positive cut-off](PhyslibStatisticalMechanics/Relativistic/Evaporation.md): `PhyslibStatisticalMechanics.Relativistic.Evaporation`, 14 theorems, 4 definitions
+- [Euclidean regularity and the Schwarzschild equilibrium temperature](PhyslibStatisticalMechanics/Relativistic/Hawking.md): `PhyslibStatisticalMechanics.Relativistic.Hawking`, 15 theorems, 8 definitions
 - [Maxwell–Jüttner gas in its rest frame](PhyslibStatisticalMechanics/Relativistic/Juttner.md): `PhyslibStatisticalMechanics.Relativistic.Juttner`, 33 theorems, 15 definitions
 - [Diffusive equilibrium in a static gravitational field](PhyslibStatisticalMechanics/Relativistic/Klein.md): `PhyslibStatisticalMechanics.Relativistic.Klein`, 10 theorems, 3 definitions
 - [Work from a pair of quantum systems at gravitational equilibrium](PhyslibStatisticalMechanics/Relativistic/QuantumBath.md): `PhyslibStatisticalMechanics.Relativistic.QuantumBath`, 4 theorems, 1 definition
+- [Relativistic ideal quantum gases](PhyslibStatisticalMechanics/Relativistic/QuantumGas.md): `PhyslibStatisticalMechanics.Relativistic.QuantumGas`, 31 theorems, 23 definitions
 - [Collisionless transfer of radiation](PhyslibStatisticalMechanics/Relativistic/RadiativeTransfer.md): `PhyslibStatisticalMechanics.Relativistic.RadiativeTransfer`, 13 theorems, 3 definitions
 - [Hydrostatic equilibrium in general relativity](PhyslibStatisticalMechanics/Relativistic/Stellar.md): `PhyslibStatisticalMechanics.Relativistic.Stellar`, 28 theorems, 16 definitions
+- [Current and stress-energy from the distribution](PhyslibStatisticalMechanics/Relativistic/StressEnergy.md): `PhyslibStatisticalMechanics.Relativistic.StressEnergy`, 16 theorems, 8 definitions
 
 `Thermodynamics/`
 
