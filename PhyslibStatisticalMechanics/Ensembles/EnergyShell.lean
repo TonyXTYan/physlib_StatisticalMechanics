@@ -37,7 +37,7 @@ theorem conditional_mean (X A : S → ℝ) (shell : Finset S) (hne : shell.Nonem
     (∑ s ∈ shell, gibbs X s * A s) / (∑ s ∈ shell, gibbs X s) =
       (∑ s ∈ shell, A s) / (shell.card : ℝ) := by
   obtain ⟨s₀, hs₀⟩ := hne
-  letI : Nonempty S := ⟨s₀⟩
+  let _ : Nonempty S := ⟨s₀⟩
   have hc : 0 < (shell.card : ℝ) := by exact_mod_cast Finset.card_pos.mpr ⟨s₀, hs₀⟩
   have hp : 0 < gibbs X s₀ := gibbs_pos (hasSum_fintype _).summable s₀
   have he (s) (hs : s ∈ shell) : gibbs X s = gibbs X s₀ := by

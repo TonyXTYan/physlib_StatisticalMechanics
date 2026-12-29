@@ -2,7 +2,7 @@
 Copyright (c) 2026 Tony Yan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import PhyslibStatisticalMechanics.Ensembles.Response
+import PhyslibStatisticalMechanics.Ensembles.EnergyShell
 
 /-!
 # How much work can a record buy?
@@ -34,7 +34,7 @@ namespace PhyslibStatisticalMechanics.Feedback
 open FiniteGibbs Real
 noncomputable section
 
-variable {S R T : Type*} [Fintype S] [Fintype R] [Fintype T]
+variable {S R T : Type*} [Fintype R] [Fintype T]
 
 /-- Entropy lost on learning a record with probabilities `w` and posteriors `q`. -/
 def information (p : S → ℝ) (w : R → ℝ) (q : R → S → ℝ) : ℝ :=
@@ -58,6 +58,8 @@ theorem information_chain (p : S → ℝ) (w : R → ℝ) (q : R → S → ℝ)
   rw [Finset.sum_sub_distrib]
   ring
 
+variable [Fintype S]
+
 /-- Excess over Gibbs free energy in thermal units. -/
 def excess (X p : S → ℝ) : ℝ := mean p X + log (partitionSum X) - entropy p
 
@@ -65,7 +67,7 @@ def excess (X p : S → ℝ) : ℝ := mean p X + log (partitionSum X) - entropy 
 theorem entropy_perm (p : S → ℝ) (σ : Equiv.Perm S) :
     entropy (p ∘ σ) = entropy p := by
   simp only [entropy, tsum_fintype]
-  exact σ.sum_comp (fun s => negMulLog (p s))
+  exact Equiv.sum_comp σ (fun s => negMulLog (p s))
 
 /-- Average final energy subtracted from average starting energy. -/
 def work (X : S → ℝ) (w : R → ℝ) (q : R → S → ℝ) (σ : R → Equiv.Perm S) : ℝ :=
@@ -94,11 +96,8 @@ theorem work_le_information (X : S → ℝ) {w : R → ℝ} (hw : IsProb w)
     (hprior : ∀ s, ∑ r, w r * q r s = gibbs X s) (σ : R → Equiv.Perm S) :
     mean w (fun r => mean (q r) X - mean (q r ∘ σ r) X) ≤
       information (gibbs X) w q := by
-  have hmean : mean w (fun r => mean (q r) X) = mean (gibbs X) X := by
-    unfold mean
-    simp_rw [Finset.mul_sum, ← mul_assoc]
-    rw [Finset.sum_comm]
-    simp_rw [← Finset.sum_mul, hprior]
+  have hmean : mean w (fun r => mean (q r) X) = mean (gibbs X) X :=
+    (EnergyShell.mean_mixture hprior X).symm
   rw [← balance X hw q σ, work, ← hmean]
   change (∑ r, w r * (mean (q r) X - mean (q r ∘ σ r) X)) ≤ _
   simp_rw [mul_sub]
@@ -107,7 +106,7 @@ theorem work_le_information (X : S → ℝ) {w : R → ℝ} (hw : IsProb w)
   have hp : IsProb (q r ∘ σ r) := by
     refine ⟨fun s => (hq r).nonneg _, ?_⟩
     have hs : ∑ s, q r s = 1 := by simpa [tsum_fintype] using (hq r).hasSum.tsum_eq
-    have e : ∑ s, (q r ∘ σ r) s = 1 := ((σ r).sum_comp (q r)).trans hs
+    have e : ∑ s, (q r ∘ σ r) s = 1 := (Equiv.sum_comp (σ r) (q r)).trans hs
     exact e ▸ hasSum_fintype (q r ∘ σ r)
   have hZ : Summable fun s => exp (-X s) := (hasSum_fintype _).summable
   apply sub_nonneg.mpr
