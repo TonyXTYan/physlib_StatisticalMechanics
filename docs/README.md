@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-915 theorems and 384 definitions (with structures and instances) in
-68 files.
+924 theorems and 387 definitions (with structures and instances) in
+70 files.
 
 **How to find something**
 
@@ -51,7 +51,9 @@ they are out of date.
 - [Physlib's canonical ensemble has the largest entropy at its mean energy](PhyslibStatisticalMechanics/Ensembles/Canonical.md): `PhyslibStatisticalMechanics.Ensembles.Canonical`, 12 theorems, 2 definitions
 - [Concentration of the binary canonical ensemble](PhyslibStatisticalMechanics/Ensembles/Concentration.md): `PhyslibStatisticalMechanics.Ensembles.Concentration`, 10 theorems, 4 definitions
 - [Counting states of an Einstein solid](PhyslibStatisticalMechanics/Ensembles/Counting.md): `PhyslibStatisticalMechanics.Ensembles.Counting`, 9 theorems, 5 definitions
+- [Fluctuations at fixed energy and at fixed temperature](PhyslibStatisticalMechanics/Ensembles/EnergyShell.md): `PhyslibStatisticalMechanics.Ensembles.EnergyShell`, 4 theorems, 0 definitions
 - [Local equivalence of ensembles for two-level sites](PhyslibStatisticalMechanics/Ensembles/Equivalence.md): `PhyslibStatisticalMechanics.Ensembles.Equivalence`, 5 theorems, 2 definitions
+- [How much work can a record buy?](PhyslibStatisticalMechanics/Ensembles/Feedback.md): `PhyslibStatisticalMechanics.Ensembles.Feedback`, 5 theorems, 3 definitions
 - [The three-dimensional ideal Fermi gas](PhyslibStatisticalMechanics/Ensembles/FermiGas.md): `PhyslibStatisticalMechanics.Ensembles.FermiGas`, 12 theorems, 5 definitions
 - [Exchanging particles with a reservoir](PhyslibStatisticalMechanics/Ensembles/GrandCanonical.md): `PhyslibStatisticalMechanics.Ensembles.GrandCanonical`, 9 theorems, 5 definitions
 - [Classical monatomic ideal gas](PhyslibStatisticalMechanics/Ensembles/IdealGas.md): `PhyslibStatisticalMechanics.Ensembles.IdealGas`, 7 theorems, 5 definitions
