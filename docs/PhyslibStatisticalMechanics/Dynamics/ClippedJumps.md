@@ -37,7 +37,7 @@ def chain (u v : ℝ) (hu : u ∈ Set.Icc (0 : ℝ) 1) (hv : v ∈ Set.Icc (0 : 
       · exact sub_nonneg.mpr hv.2
     · convert hasSum_fintype _ using 1
       rw [Fintype.sum_bool]
-      cases i <;> simp <;> ring
+      cases i <;> simp
 ```
 
 ### `PhyslibStatisticalMechanics.ClippedJumps.clip`
