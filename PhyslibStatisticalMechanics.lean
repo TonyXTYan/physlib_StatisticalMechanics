@@ -5,6 +5,8 @@ import PhyslibStatisticalMechanics.Ensembles.Counting
 import PhyslibStatisticalMechanics.Thermodynamics.Contact
 import PhyslibStatisticalMechanics.Ensembles.Reservoir
 import PhyslibStatisticalMechanics.Ensembles.Response
+import PhyslibStatisticalMechanics.Ensembles.EnergyShell
+import PhyslibStatisticalMechanics.Ensembles.Feedback
 import PhyslibStatisticalMechanics.Ensembles.GrandCanonical
 import PhyslibStatisticalMechanics.Ensembles.Maxwell
 import PhyslibStatisticalMechanics.Dynamics.Markov
