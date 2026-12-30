@@ -39,7 +39,7 @@ def chain (u v : ℝ) (hu : u ∈ Set.Icc (0 : ℝ) 1) (hv : v ∈ Set.Icc (0 : 
       · exact sub_nonneg.mpr hv.2
     · convert hasSum_fintype _ using 1
       rw [Fintype.sum_bool]
-      cases i <;> simp <;> ring
+      cases i <;> simp
 
 /-- Cap the forward and reverse jumps separately and put all rejections back
 on the diagonal. A capacity above one has no effect. -/
