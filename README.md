@@ -282,6 +282,21 @@ These libraries share one Physlib commit and one version of Lean and Mathlib, so
 
 An overview of the libraries is at [tonyxtyan.github.io/lean](https://tonyxtyan.github.io/lean/).
 
+### Related work
+
+[OpenAI's mathematics repository](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185), in Lean and under Apache 2.0, has
+two proofs of phase transitions in interacting systems:
+
+- The [quantum Heisenberg ferromagnet](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/MathematicalPhysics/Heisenberg/Main.lean#L60)
+  with nearest neighbours, in three or more dimensions and for every spin `S`: at low enough temperature there
+  is a translation-invariant equilibrium state with magnetisation at least `S/4` and no field.
+- [Classical particles in space](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Probability/ContinuumTransition/Main.lean#L21)
+  with one specially built pair potential: at one temperature, the derivative of the free energy with respect to
+  the inverse temperature jumps, for a whole range of densities.
+
+Nothing in this library uses or copies that work. Its statements were read on 2 January 2027, and its proofs were not
+built here.
+
 ## Building
 
 ```
