@@ -1,8 +1,8 @@
 # PhyslibStatisticalMechanics: reference in plain text
 
 Start here to look up what this library proves without running Lean or opening a browser. It covers
-924 theorems and 387 definitions (with structures and instances) in
-70 files.
+931 theorems and 390 definitions (with structures and instances) in
+71 files.
 
 **How to find something**
 
@@ -36,6 +36,7 @@ they are out of date.
 `Dynamics/`
 
 - [A circular binary in virial balance](PhyslibStatisticalMechanics/Dynamics/BinaryOrbit.md): `PhyslibStatisticalMechanics.Dynamics.BinaryOrbit`, 1 theorem, 0 definitions
+- [Clipping jump probabilities in a two-state sampler](PhyslibStatisticalMechanics/Dynamics/ClippedJumps.md): `PhyslibStatisticalMechanics.Dynamics.ClippedJumps`, 7 theorems, 3 definitions
 - [Diffusion and linear mobility on a line](PhyslibStatisticalMechanics/Dynamics/Diffusion.md): `PhyslibStatisticalMechanics.Dynamics.Diffusion`, 12 theorems, 5 definitions
 - [Entropy production and fluctuation relations on finite spaces](PhyslibStatisticalMechanics/Dynamics/Fluctuation.md): `PhyslibStatisticalMechanics.Dynamics.Fluctuation`, 15 theorems, 4 definitions
 - [Fourier conduction on an insulated network](PhyslibStatisticalMechanics/Dynamics/HeatConduction.md): `PhyslibStatisticalMechanics.Dynamics.HeatConduction`, 11 theorems, 3 definitions

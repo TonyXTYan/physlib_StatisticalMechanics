@@ -10,6 +10,7 @@ import PhyslibStatisticalMechanics.Ensembles.Feedback
 import PhyslibStatisticalMechanics.Ensembles.GrandCanonical
 import PhyslibStatisticalMechanics.Ensembles.Maxwell
 import PhyslibStatisticalMechanics.Dynamics.Markov
+import PhyslibStatisticalMechanics.Dynamics.ClippedJumps
 import PhyslibStatisticalMechanics.Dynamics.Fluctuation
 import PhyslibStatisticalMechanics.Ensembles.Equivalence
 import PhyslibStatisticalMechanics.Thermodynamics.TwoPhase
